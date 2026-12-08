@@ -3,6 +3,7 @@ Usage: python3 make_day.py days/YYYY-MM-DD.py   ->  out/YYYY-MM-DD/<slug>.mp4 + 
 import importlib.util, json, os, sys, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from short_engine import render
+import premium_engine
 
 path = sys.argv[1]
 day = os.path.splitext(os.path.basename(path))[0]
@@ -13,7 +14,8 @@ out_dir = os.path.join("out", day); os.makedirs(out_dir, exist_ok=True)
 manifest = []
 for v in mod.VIDEOS:
     mp4 = os.path.join(out_dir, f"{day}_{v['slug']}.mp4")
-    dur = render(v["spec"], mp4, os.path.join(out_dir, "work_" + v["slug"]))
+    renderer = premium_engine.render if v.get("style", "premium") == "premium" else render
+    dur = renderer(v["spec"], mp4, os.path.join(out_dir, "work_" + v["slug"]))
     assert dur >= 15.0, f"{v['slug']} is only {dur}s"
     probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0", mp4],
                            capture_output=True, text=True).stdout.split()

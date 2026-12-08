@@ -162,17 +162,17 @@ SNOW = dict(
 
 
 VIDEOS = [
-    dict(slug="snow", spec=SNOW,
+    dict(slug="snow", style="simple", spec=SNOW,
          title="Snow Isn't Actually White ❄️ #shorts",
          description="Every snowflake is clear ice, so why does snow look white? 🤯 Follow for a new fact every day!",
          hashtags="#shorts #didyouknow #facts #science #snow",
          sources=[]),  # posted before source logging began
-    dict(slug="octopus", spec=OCTOPUS,
+    dict(slug="octopus", style="simple", spec=OCTOPUS,
          title="An Octopus Has 3 Hearts (and Blue Blood) 🐙 #shorts",
          description="Two hearts for the gills, one for the body, and one of them stops when it swims 😳 Follow for a new fact every day!",
          hashtags="#shorts #didyouknow #facts #animals #octopus",
          sources=[]),  # posted before source logging began
-    dict(slug="banana", spec=BANANA,
+    dict(slug="banana", style="simple", spec=BANANA,
          title="Bananas Are Berries… Strawberries Aren't 🍌🍓 #shorts",
          description="Botany is weird. Avocados are berries too 🥑 Which one surprised you most? 👇 Follow for a new fact every day!",
          hashtags="#shorts #didyouknow #facts #food #funfacts",
