@@ -15,6 +15,7 @@ slow camera moves, film look, karaoke captions, and a full sound mix. The refere
   "Follow for a new fact every day!". Never write your own follow scene and never shorten that line.
 
 ## Steps (run them all; nobody approves anything)
+0. **Check the daily limit first.** Buffer allows only 3 YouTube posts per Chicago calendar day. Call `list_posts` (organization above, the YouTube channel, status scheduled/sending/sent, `dueAt` from today 00:00 to 23:59 Chicago time). If 3 or more are already there, make nothing: report "Today's 3 posts were already scheduled, skipping" and stop. If 1–2 are there, make only enough videos to reach 3.
 1. `bash setup.sh`
 2. **Research.** Use web search to pick 3 surprising, family-friendly "did you know" facts. Prefer seasonal or in-the-news topics. Mix categories (animals, space, food, human body, history, science, geography, weather). Read `topics_log.md` and never repeat a topic. Prefer topics that photograph well (real animals, places, plants, weather, space imagery).
 3. **Verify every fact** against at least one reputable source (encyclopedia, university, government agency, major museum). If it can't be confirmed, drop it. No medical, financial, political, or tragedy topics. No identifiable people. Nothing copyrighted.
