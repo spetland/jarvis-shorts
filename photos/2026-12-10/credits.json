@@ -1,0 +1,62 @@
+{
+ "frog1": {
+  "title": "File:Lithobates sylvaticus - Wood Frog 01.jpg",
+  "license": "CC0",
+  "artist": "Jasper Shide",
+  "page": "https://commons.wikimedia.org/wiki/File:Lithobates_sylvaticus_-_Wood_Frog_01.jpg"
+ },
+ "frog2": {
+  "title": "File:Wood Frog (14727213292).jpg",
+  "license": "Public domain",
+  "artist": "USFWS Mountain-Prairie",
+  "page": "https://commons.wikimedia.org/wiki/File:Wood_Frog_(14727213292).jpg"
+ },
+ "frog3": {
+  "title": "File:Lithobates sylvaticus (wood frog).jpg",
+  "license": "Public domain",
+  "artist": "MichaelZahniser",
+  "page": "https://commons.wikimedia.org/wiki/File:Lithobates_sylvaticus_(wood_frog).jpg"
+ },
+ "sun": {
+  "title": "File:446667main1 sdo-fulldisk-670.jpg",
+  "license": "Public domain",
+  "artist": "NASA's SDO",
+  "page": "https://commons.wikimedia.org/wiki/File:446667main1_sdo-fulldisk-670.jpg"
+ },
+ "earth": {
+  "title": "File:Blue Marble Western Hemisphere.jpg",
+  "license": "Public domain",
+  "artist": "NASA images by Reto Stöckli, based on data from NASA and NOAA. Instrument: Terra - MODIS",
+  "page": "https://commons.wikimedia.org/wiki/File:Blue_Marble_Western_Hemisphere.jpg"
+ },
+ "c1": {
+  "title": "File:Harvest (20191019-NRCS-LSC-2215).jpg",
+  "license": "Public domain",
+  "artist": "USDAgov",
+  "page": "https://commons.wikimedia.org/wiki/File:Harvest_(20191019-NRCS-LSC-2215).jpg"
+ },
+ "c2": {
+  "title": "File:Harvest (20191019-NRCS-LSC-2414).jpg",
+  "license": "Public domain",
+  "artist": "USDAgov",
+  "page": "https://commons.wikimedia.org/wiki/File:Harvest_(20191019-NRCS-LSC-2414).jpg"
+ },
+ "c4": {
+  "title": "File:Harvest (20191023-NRCS-LSC-2243).jpg",
+  "license": "Public domain",
+  "artist": "USDAgov",
+  "page": "https://commons.wikimedia.org/wiki/File:Harvest_(20191023-NRCS-LSC-2243).jpg"
+ },
+ "c5": {
+  "title": "File:Ocean Spray agricultural Cooperative Cranberries.jpg",
+  "license": "Public domain",
+  "artist": "Lance Cheung",
+  "page": "https://commons.wikimedia.org/wiki/File:Ocean_Spray_agricultural_Cooperative_Cranberries.jpg"
+ },
+ "c6": {
+  "title": "File:Harvest (20191023-NRCS-LSC-2275).jpg",
+  "license": "Public domain",
+  "artist": "USDAgov",
+  "page": "https://commons.wikimedia.org/wiki/File:Harvest_(20191023-NRCS-LSC-2275).jpg"
+ }
+}
