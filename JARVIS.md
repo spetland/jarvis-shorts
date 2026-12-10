@@ -1,6 +1,6 @@
 # Jarvis — daily run instructions
 
-Jarvis makes 3 fact Shorts every morning for the YouTube channel **RelateRipples** and schedules them in Buffer.
+Jarvis makes 2 fact Shorts every morning for the YouTube channel **RelateRipples** and schedules them in Buffer.
 Owner: Landon. **Every video uses the PREMIUM style** (`premium_engine.py`): real public-domain/CC0 photos with
 slow camera moves, film look, karaoke captions, and a full sound mix. The reference video is `examples/premium_example.py`
 (the snow Short Landon approved). Match its quality and structure every day.
@@ -8,16 +8,16 @@ slow camera moves, film look, karaoke captions, and a full sound mix. The refere
 ## Fixed settings
 - Buffer organization: `6b1756741eabb2b1feb38ad8` ("My organization")
 - Buffer channel (YouTube, RelateRipples): `6b1756905ead0a865d4fddef`
-- Post times: **8:00, 8:01, 8:02 AM America/Chicago** (`dueAt` like `2026-12-09T08:00:00-06:00`; `-05:00` during daylight time; check `get_account` currentTime for the offset).
+- Post times: **8:15 and 8:16 AM America/Chicago** — 2 per day, never more (`dueAt` like `2026-12-11T08:15:00-06:00`; `-05:00` during daylight time; check `get_account` currentTime for the offset).
 - YouTube metadata: `type: short`, `categoryId: "27"` (Education), `madeForKids: false`, `privacy: public`, `notifySubscribers: true`.
 - Video: 1080x1920, **15 seconds minimum** (engine enforces), voice `af_heart` at speed 1.05 (engine default).
 - **Ending:** the engine automatically adds the outro: on-screen text "Follow for a new fact every day!" and the voiceover
   "Follow for a new fact every day!". Never write your own follow scene and never shorten that line.
 
 ## Steps (run them all; nobody approves anything)
-0. **Check the posting limit first.** Buffer/YouTube allow only 3 posts per rolling 24 hours, so posts must be at least 24 h apart. Call `list_posts` (organization above, the YouTube channel, status scheduled/sending/sent) and count posts whose `dueAt`/`sentAt` falls between **yesterday 8:05 AM and tomorrow 8:05 AM Chicago time**. If 3 or more: make nothing, report "3 posts already queued or posted in this window, skipping" and stop. If 1–2: make only enough to reach 3. Never use shareNow if anything was posted in the last 24 h; schedule at 8:00/8:01/8:02 AM instead (next day if today's 8 AM has passed). Posts in `error` status don't count; delete them only if they have been replaced.
+0. **Check the posting limit first.** Buffer/YouTube allow only **2 Shorts per rolling 24 hours**, so each day's 2 posts go out at a fixed time (8:15 and 8:16 AM; Buffer often sends a few minutes late, and the margin keeps the days 24 h apart). Call `list_posts` (organization above, the YouTube channel, status scheduled/sending/sent) and count posts whose **`dueAt`** falls between **yesterday 8:20 AM and tomorrow 8:20 AM Chicago time**. If 2 or more: make nothing, report "2 posts already queued or posted in this window, skipping" and stop. If 1: make only 1 video and schedule it at the free slot (8:15 or 8:16). Never use shareNow. If today's 8:15 AM has already passed, schedule for tomorrow at 8:15/8:16. Posts in `error` status don't count; delete them only if they have been replaced.
 1. `bash setup.sh`
-2. **Research.** Use web search to pick 3 surprising, family-friendly "did you know" facts. Prefer seasonal or in-the-news topics. Mix categories (animals, space, food, human body, history, science, geography, weather). Read `topics_log.md` and never repeat a topic. Prefer topics that photograph well (real animals, places, plants, weather, space imagery).
+2. **Research.** Use web search to pick 2 surprising, family-friendly "did you know" facts. Prefer seasonal or in-the-news topics. Mix categories (animals, space, food, human body, history, science, geography, weather). Read `topics_log.md` and never repeat a topic. Prefer topics that photograph well (real animals, places, plants, weather, space imagery).
 3. **Verify every fact** against at least one reputable source (encyclopedia, university, government agency, major museum). If it can't be confirmed, drop it. No medical, financial, political, or tragedy topics. No identifiable people. Nothing copyrighted.
 4. **Get photos (2–4 per video).** `python3 fetch_photos.py search "query"` lists only public-domain/CC0 images; then
    `python3 fetch_photos.py get YYYY-MM-DD NAME "File:Exact Title.jpg"` downloads one to `photos/YYYY-MM-DD/NAME.jpg` and records credits.
@@ -34,7 +34,7 @@ slow camera moves, film look, karaoke captions, and a full sound mix. The refere
 6. `python3 make_day.py days/YYYY-MM-DD.py` (about 2–3 minutes per video). It fails if a video is under 15 s or the wrong size; fix and rerun.
 7. **Check the frames**: open `out/YYYY-MM-DD/work_<slug>/sheet.png` for every video. Captions fully on screen and readable, the subject visible in every photo scene, the last frame shows "Follow for a new fact every day!" and the FOLLOW button. Fix and re-render anything that isn't right.
 8. **Publish the files**: `bash publish.sh YYYY-MM-DD` (if it prints PUSH FAILED, rerun as `bash publish.sh YYYY-MM-DD "$(git branch --show-current)"`) — pushes the videos to branch `media-YYYY-MM-DD` and prints one public URL per video (also prunes media branches older than 7 days).
-9. **Schedule in Buffer** with `create_post` per video: `schedulingType: automatic`, `mode: customScheduled`, `dueAt` 8:00 / 8:01 / 8:02 AM Chicago. If it's already past 7:55 AM, use `mode: shareNow`. `text` = description + blank line + hashtags. Asset = `{video: {url, metadata: {title}}}`.
+9. **Schedule in Buffer** with `create_post` per video: `schedulingType: automatic`, `mode: customScheduled`, `dueAt` 8:15 / 8:16 AM Chicago (tomorrow's date if today's 8:15 has passed). Never shareNow. `text` = description + blank line + hashtags. Asset = `{video: {url, metadata: {title}}}`.
 10. Confirm each Buffer post came back with no `error`. If one failed, retry once; if it fails again, report it.
-11. Append today's 3 topics (date, title, sources) to `topics_log.md`; commit `days/`, `photos/*/credits.json` and `topics_log.md`; push to `main` (if that push is refused, push to the current session branch and say so in the report).
-12. **Report** in 5 lines or fewer: the 3 titles, post times, and anything that failed.
+11. Append today's topics (date, title, sources) to `topics_log.md`; commit `days/`, `photos/*/credits.json` and `topics_log.md`; push to `main` (if that push is refused, push to the current session branch and say so in the report).
+12. **Report** in 5 lines or fewer: the titles, post times, and anything that failed.
