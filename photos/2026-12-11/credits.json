@@ -1,0 +1,20 @@
+{
+ "bolt": {
+  "title": "File:Lightning bolt, Johnston, Iowa (27661834650).jpg",
+  "license": "Public domain",
+  "artist": "NOAA Photo Library",
+  "page": "https://commons.wikimedia.org/wiki/File:Lightning_bolt,_Johnston,_Iowa_(27661834650).jpg"
+ },
+ "storm": {
+  "title": "File:Lightning NOAA.jpg",
+  "license": "Public domain",
+  "artist": "C. Clark",
+  "page": "https://commons.wikimedia.org/wiki/File:Lightning_NOAA.jpg"
+ },
+ "multi": {
+  "title": "File:Lightning strikes in Santa Barbara 2019-03-05.jpg",
+  "license": "Public domain",
+  "artist": "Mike Eliason, Santa Barbara County Fire Department's public information officer according to Twitter and CNN",
+  "page": "https://commons.wikimedia.org/wiki/File:Lightning_strikes_in_Santa_Barbara_2019-03-05.jpg"
+ }
+}
