@@ -21,3 +21,13 @@
 | 2026-12-12 (extra noon batch) | Sea Otters Have the Thickest Fur (up to 1M hairs/sq in, no blubber) | https://www.nps.gov/chis/learn/nature/sea-otter.htm |
 | 2026-12-12 (extra noon batch) | Monarchs Fly 3,000 Miles (super generation, Mexico) | https://www.fws.gov/story/phenomenal-monarch-migration |
 | 2026-12-12 (extra noon batch) | Everest Isn't the Tallest Mountain (Mauna Kea ~33,500 ft base to peak) | https://www.usgs.gov/faqs/how-big-are-hawaiian-volcanoes |
+| 2026-12-12 (extra 10) | Hummingbirds Can Fly Backwards | https://nationalzoo.si.edu/migratory-birds/hummingbirds |
+| 2026-12-12 (extra 10) | Owls Can't Move Their Eyes (270° head turn, Johns Hopkins) | https://www.livescience.com/26771-how-owls-rotate-heads.html |
+| 2026-12-12 (extra 10) | Bison Can Run 35 mph (largest NA land mammal, national mammal) | https://www.nps.gov/articles/15-facts-about-bison.htm |
+| 2026-12-12 (extra 10) | Half the World's Geysers Are in Yellowstone (Old Faithful) | https://www.nps.gov/yell/planyourvisit/exploreoldfaithful.htm |
+| 2026-12-12 (extra 10) | Jupiter's Great Red Spot Is Bigger Than Earth | https://www.jpl.nasa.gov/news/jupiters-great-red-spot-is-smaller-than-ever-measured |
+| 2026-12-12 (extra 10) | Sunsets on Mars Are Blue | https://www.jpl.nasa.gov/news/nasas-curiosity-rover-views-serene-sundown-on-mars/ |
+| 2026-12-12 (extra 10) | Sand Temperature Decides Sea Turtle Sex | https://oceanservice.noaa.gov/facts/temperature-dependent.html |
+| 2026-12-12 (extra 10) | Manatees Are Related to Elephants | https://oceantoday.noaa.gov/manateeanatomy/ |
+| 2026-12-12 (extra 10) | Grand Canyon's Oldest Rocks ~1.8 Billion Years | https://www.nps.gov/articles/000/grcatime-vishnu-basement-rocks.htm |
+| 2026-12-12 (extra 10) | Sharks Are Older Than Trees | https://www.smithsonianmag.com/smart-news/respect-sharks-are-older-than-trees-3818/ |
