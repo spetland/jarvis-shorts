@@ -14,7 +14,7 @@ slow camera moves, film look, karaoke captions, and a full sound mix. The refere
 - Buffer channel (YouTube, RelateRipples): `6b1756905ead0a865d4fddef`
 - Post times: the 5 slots of your batch (above), America/Chicago (`dueAt` like `2026-12-13T08:07:00-06:00`; `-05:00` during daylight time; check `get_account` currentTime for the offset).
 - YouTube metadata: `type: short`, `categoryId: "27"` (Education), `madeForKids: false`, `privacy: public`, `notifySubscribers: true`.
-- Video: 1080x1920, **15 seconds minimum** (engine enforces), voice `af_heart` at speed 1.05 (engine default).
+- Video: 1080x1920, **15 seconds minimum** (engine enforces), speed 1.05. **Voices:** morning batch = `am_adam` (American man, deep); noon batch = `af_heart` (American woman). Set via `VOICE` in the day file.
 - **Ending:** the engine automatically adds the outro: on-screen text "Follow for a new fact every day!" and the voiceover
   "Follow for a new fact every day!". Never write your own follow scene and never shorten that line.
 
@@ -28,7 +28,7 @@ slow camera moves, film look, karaoke captions, and a full sound mix. The refere
    Wikimedia rate-limits: run these one at a time (the script already waits and retries). **Open each downloaded photo and look at it**: it must clearly show the subject, be sharp, and contain no text, watermarks, or people's faces. Note where the subject sits (0–1 coordinates) for camera moves.
    If a topic has fewer than 2 good photos after a few searches, switch to a different topic that does.
    If Wikimedia is completely unreachable, still use the premium engine with animated backgrounds (`ice`, `ocean`, `space`, `sunset`) and report it.
-5. **Write `days/RUN.py`** (set `DAY = "RUN"` inside it so photo paths are `photos/RUN/...`) in the exact format of `examples/premium_example.py`:
+5. **Write `days/RUN.py`** (set `DAY = "RUN"` inside it so photo paths are `photos/RUN/...`; also set `VOICE = "am_adam"` for the morning `am` batch and `VOICE = "af_heart"` for the noon `pm` batch — make_day.py passes it to the engine) in the exact format of `examples/premium_example.py`:
    - 5–6 scenes (the engine adds the 7th, the outro). Scene 1 is the hook: the most surprising claim in 6 words or fewer. Then 3–4 explanation scenes, then one bonus fact.
    - Each scene: `voice` (one sentence, 6–16 words, conversational), `hl` (1–2 key words to turn yellow), `bg` (photo name or animated background), `cam` (start, end) moves, optional `fx`.
    - Camera: start wide (w 0.9–1.0) on the hook, push in (w 0.4–0.6) on details, pan across for "many/millions" ideas. Every photo scene must move.

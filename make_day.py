@@ -15,7 +15,8 @@ manifest = []
 for v in mod.VIDEOS:
     mp4 = os.path.join(out_dir, f"{day}_{v['slug']}.mp4")
     renderer = premium_engine.render if v.get("style", "premium") == "premium" else render
-    dur = renderer(v["spec"], mp4, os.path.join(out_dir, "work_" + v["slug"]))
+    kw = {"voice": getattr(mod, "VOICE")} if hasattr(mod, "VOICE") and renderer is premium_engine.render else {}
+    dur = renderer(v["spec"], mp4, os.path.join(out_dir, "work_" + v["slug"]), **kw)
     assert dur >= 15.0, f"{v['slug']} is only {dur}s"
     probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0", mp4],
                            capture_output=True, text=True).stdout.split()
