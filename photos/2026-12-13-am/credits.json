@@ -1,0 +1,80 @@
+{
+ "hare_w": {
+  "title": "File:Snowshoe hare in winter (6ff16019-41d3-4369-8fa7-667b2ec8624e).jpg",
+  "license": "Public domain",
+  "artist": "NPS/Jim Peaco",
+  "page": "https://commons.wikimedia.org/wiki/File:Snowshoe_hare_in_winter_(6ff16019-41d3-4369-8fa7-667b2ec8624e).jpg"
+ },
+ "hare_s": {
+  "title": "File:Summer snowshoe hare (51328570634).jpg",
+  "license": "Public domain",
+  "artist": "GlacierNPS",
+  "page": "https://commons.wikimedia.org/wiki/File:Summer_snowshoe_hare_(51328570634).jpg"
+ },
+ "tracks": {
+  "title": "File:Snowshoe hare tracks in the snow (53527850214).jpg",
+  "license": "Public domain",
+  "artist": "YellowstoneNPS",
+  "page": "https://commons.wikimedia.org/wiki/File:Snowshoe_hare_tracks_in_the_snow_(53527850214).jpg"
+ },
+ "aur1": {
+  "title": "File:Aurora borealis over Eielson Air Force Base, Alaska.jpg",
+  "license": "Public domain",
+  "artist": "United States Air Force photo by Senior Airman Joshua Strang",
+  "page": "https://commons.wikimedia.org/wiki/File:Aurora_borealis_over_Eielson_Air_Force_Base,_Alaska.jpg"
+ },
+ "aur_iss": {
+  "title": "File:An aurora blankets the Earth beneath a celestial night sky as the International Space Station orbited 261 miles above the Atlantic Ocean off the coast of North America.jpg",
+  "license": "Public domain",
+  "artist": "NASA",
+  "page": "https://commons.wikimedia.org/wiki/File:An_aurora_blankets_the_Earth_beneath_a_celestial_night_sky_as_the_International_Space_Station_orbited_261_miles_above_the_Atlantic_Ocean_off_the_coast_of_North_America.jpg"
+ },
+ "aur_igloo": {
+  "title": "File:Aurora australis dancing over an LED illuminated igloo.jpg",
+  "license": "Public domain",
+  "artist": "Ross Burgener",
+  "page": "https://commons.wikimedia.org/wiki/File:Aurora_australis_dancing_over_an_LED_illuminated_igloo.jpg"
+ },
+ "ant1": {
+  "title": "File:A view of Antarctica\u2019s ice sheet and mountains.jpeg",
+  "license": "Public domain",
+  "artist": "NASA/Christy Hansen",
+  "page": "https://commons.wikimedia.org/wiki/File:A_view_of_Antarctica%E2%80%99s_ice_sheet_and_mountains.jpeg"
+ },
+ "dry": {
+  "title": "File:Dry Valleys, Antarctica.jpg",
+  "license": "Public domain",
+  "artist": "NASA/GSFC/METI/ERSDAC/JAROS, and U.S./Japan ASTER Science Team",
+  "page": "https://commons.wikimedia.org/wiki/File:Dry_Valleys,_Antarctica.jpg"
+ },
+ "glacier": {
+  "title": "File:A Glacier Flowing Through a Section of the McMurdo Dry Valleys in Antarctica (30279240454).jpg",
+  "license": "Public domain",
+  "artist": "U.S. Department of State from United States",
+  "page": "https://commons.wikimedia.org/wiki/File:A_Glacier_Flowing_Through_a_Section_of_the_McMurdo_Dry_Valleys_in_Antarctica_(30279240454).jpg"
+ },
+ "pod": {
+  "title": "File:Pod Monodon monoceros.jpg",
+  "license": "Public domain",
+  "artist": "Dr. Kristin Laidre, Polar Science Center, UW NOAA/OAR/OER",
+  "page": "https://commons.wikimedia.org/wiki/File:Pod_Monodon_monoceros.jpg"
+ },
+ "two": {
+  "title": "File:Two Tusk Narwhal (36326572632).jpg",
+  "license": "CC0",
+  "artist": "Gary Todd from Xinzheng, China",
+  "page": "https://commons.wikimedia.org/wiki/File:Two_Tusk_Narwhal_(36326572632).jpg"
+ },
+ "pnut_ill": {
+  "title": "File:Arachis hypogaea - K\u00f6hler\u2013s Medizinal-Pflanzen-163.jpg",
+  "license": "Public domain",
+  "artist": "Franz Eugen K\u00f6hler, K\u00f6hler's Medizinal-Pflanzen",
+  "page": "https://commons.wikimedia.org/wiki/File:Arachis_hypogaea_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-163.jpg"
+ },
+ "pnut_plant": {
+  "title": "File:Groundnut (Arachis hypogaea).jpg",
+  "license": "CC0",
+  "artist": "Kuttykrishnan Photos",
+  "page": "https://commons.wikimedia.org/wiki/File:Groundnut_(Arachis_hypogaea).jpg"
+ }
+}
