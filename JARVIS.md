@@ -1,9 +1,9 @@
 # Jarvis — daily run instructions
 
-Jarvis makes **10 fact Shorts a day** for the YouTube channel **RelateRipples**, in two batches of 5, and schedules them in Buffer.
-The scheduled task fires twice a day (6:17 AM and 10:17 AM Chicago). Each run makes ONE batch:
-- **Morning batch** (run starts before 9:00 AM Chicago): batch tag `am`, slots **8:00, 8:07, 8:15, 8:22, 8:30 AM**.
-- **Noon batch** (run starts 9:00 AM or later): batch tag `pm`, slots **12:00, 12:07, 12:15, 12:22, 12:30 PM**.
+Jarvis makes **16 fact Shorts a day** for the YouTube channel **RelateRipples**, in two batches of 8, and schedules them in Buffer.
+The scheduled task fires twice a day (5:17 AM and 9:17 AM Chicago). Each run makes ONE batch:
+- **Morning batch** (run starts before 8:45 AM Chicago): batch tag `am`, slots **8:00, 8:04, 8:08, 8:13, 8:17, 8:21, 8:26, 8:30 AM**.
+- **Noon batch** (run starts 8:45 AM or later): batch tag `pm`, slots **12:00, 12:04, 12:08, 12:13, 12:17, 12:21, 12:26, 12:30 PM**.
 Below, `RUN` means `YYYY-MM-DD-am` or `YYYY-MM-DD-pm` (the posting date in America/Chicago + the batch tag), e.g. `2026-12-13-am`.
 Owner: Landon. **Every video uses the PREMIUM style** (`premium_engine.py`): real public-domain/CC0 photos with
 slow camera moves, film look, karaoke captions, and a full sound mix. The reference video is `examples/premium_example.py`
@@ -12,16 +12,16 @@ slow camera moves, film look, karaoke captions, and a full sound mix. The refere
 ## Fixed settings
 - Buffer organization: `6b1756741eabb2b1feb38ad8` ("My organization")
 - Buffer channel (YouTube, RelateRipples): `6b1756905ead0a865d4fddef`
-- Post times: the 5 slots of your batch (above), America/Chicago (`dueAt` like `2026-12-13T08:07:00-06:00`; `-05:00` during daylight time; check `get_account` currentTime for the offset).
+- Post times: the 8 slots of your batch (above), America/Chicago (`dueAt` like `2026-12-13T08:07:00-06:00`; `-05:00` during daylight time; check `get_account` currentTime for the offset).
 - YouTube metadata: `type: short`, `categoryId: "27"` (Education), `madeForKids: false`, `privacy: public`, `notifySubscribers: true`.
-- Video: 1080x1920, **15 seconds minimum** (engine enforces), speed 1.05. **Voices:** morning batch = `am_adam` (American man, deep); noon batch = `af_heart` (American woman). Set via `VOICE` in the day file.
+- Video: 1080x1920, **15 seconds minimum** (engine enforces), speed 1.1 (engine default). **Target length: 17–20 seconds** (viewers stay ~17 s on average). **Voices:** morning batch = `am_adam` (American man, deep); noon batch = `af_heart` (American woman). Set via `VOICE` in the day file.
 - **Ending:** the engine automatically adds the outro: on-screen text "Follow for a new fact every day!" and the voiceover
   "Follow for a new fact every day!". Never write your own follow scene and never shorten that line.
 
 ## Steps (run them all; nobody approves anything)
-0. **Pick your batch and check what's already queued.** Decide the batch from the current Chicago time (see top). The posting date is today; if your batch's first slot is less than 10 minutes away or already passed, use the same batch tomorrow. Buffer is on Essentials (up to 100 YouTube Shorts per 24 h with a verified email; only 5 if not). Call `list_posts` (organization above, the YouTube channel, status scheduled/sending/sent) and count posts whose `dueAt` falls inside your batch window (7:45–8:45 AM for `am`, 11:45 AM–12:45 PM for `pm`) on the posting date. Make only enough videos to fill the free slots (normally 5); if all 5 are taken, report "batch already queued, skipping" and stop. Never use shareNow. Posts in `error` status don't count. If a post fails with "daily posting limit", report it (Buffer's limit changed or the email isn't verified).
+0. **Pick your batch and check what's already queued.** Decide the batch from the current Chicago time (see top). The posting date is today; if your batch's first slot is less than 10 minutes away or already passed, use the same batch tomorrow. Buffer is on Essentials (up to 100 YouTube Shorts per 24 h with a verified email; only 5 if not). Call `list_posts` (organization above, the YouTube channel, status scheduled/sending/sent) and count posts whose `dueAt` falls inside your batch window (7:45–8:45 AM for `am`, 11:45 AM–12:45 PM for `pm`) on the posting date. Make only enough videos to fill the free slots (normally 8); if all 8 are taken, report "batch already queued, skipping" and stop. Never use shareNow. Posts in `error` status don't count. If a post fails with "daily posting limit", report it (Buffer's limit changed or the email isn't verified).
 1. `bash setup.sh`
-2. **Research.** Use web search to pick up to 5 surprising, family-friendly "did you know" facts. Prefer seasonal or in-the-news topics. Mix categories (animals, space, food, human body, history, science, geography, weather). Read `topics_log.md` (pull `main` first so you see the other batch's topics) and never repeat a topic or a close variant of one; vary categories within the batch. Prefer topics that photograph well (real animals, places, plants, weather, space imagery).
+2. **Research.** Use web search to pick up to 8 surprising, family-friendly "did you know" facts. Prefer seasonal or in-the-news topics. Mix categories (animals, space, food, human body, history, science, geography, weather). Read `topics_log.md` (pull `main` first so you see the other batch's topics) and never repeat a topic or a close variant of one; vary categories within the batch. Prefer topics that photograph well (real animals, places, plants, weather, space imagery).
 3. **Verify every fact** against at least one reputable source (encyclopedia, university, government agency, major museum). If it can't be confirmed, drop it. No medical, financial, political, or tragedy topics. No identifiable people. Nothing copyrighted.
 4. **Get photos (2–4 per video).** `python3 fetch_photos.py search "query"` lists only public-domain/CC0 images; then
    `python3 fetch_photos.py get RUN NAME "File:Exact Title.jpg"` downloads one to `photos/RUN/NAME.jpg` and records credits.
@@ -29,9 +29,16 @@ slow camera moves, film look, karaoke captions, and a full sound mix. The refere
    If a topic has fewer than 2 good photos after a few searches, switch to a different topic that does.
    If Wikimedia is completely unreachable, still use the premium engine with animated backgrounds (`ice`, `ocean`, `space`, `sunset`) and report it.
 5. **Write `days/RUN.py`** (set `DAY = "RUN"` inside it so photo paths are `photos/RUN/...`; also set `VOICE = "am_adam"` for the morning `am` batch and `VOICE = "af_heart"` for the noon `pm` batch — make_day.py passes it to the engine) in the exact format of `examples/premium_example.py`:
-   - 5–6 scenes (the engine adds the 7th, the outro). Scene 1 is the hook: the most surprising claim in 6 words or fewer. Then 3–4 explanation scenes, then one bonus fact.
-   - Each scene: `voice` (one sentence, 6–16 words, conversational), `hl` (1–2 key words to turn yellow), `bg` (photo name or animated background), `cam` (start, end) moves, optional `fx`.
-   - Camera: start wide (w 0.9–1.0) on the hook, push in (w 0.4–0.6) on details, pan across for "many/millions" ideas. Every photo scene must move.
+   - **4–5 scenes** (the engine adds the outro), about **40–50 words of voiceover in total**, so the video lands at **17–20 seconds**. Scene 1 is the hook, then 3–4 quick payoff scenes. No filler, no "bonus fact" padding.
+   - **The hook decides whether people stay — about half swipe away in the first second.** The engine shows the hook as a big headline at the top from the very first frame and starts the voice instantly, so the hook line must work on its own:
+     - 3–6 words, the most surprising claim stated as a bold fact, written so it sounds almost wrong ("Polar bears are secretly black.", "Sharks are older than trees.", "Owls can't move their eyes.").
+     - Lead with the subject people recognise, then the twist. Contradict something everyone believes, or use a big specific number.
+     - Never start with "Did you know", "Today", "Here's", "Fun fact" or a question that can be answered "no".
+     - Scene 1 must show the subject big and recognisable from frame 0: start already framed on it (w 0.6–0.8), not a wide empty shot.
+     - Put the key twist word in `hl` (it turns yellow in the headline). Optional `hook_text` in the spec overrides the headline text (keep it ≤ 7 words).
+     - Scene 2 must pay the hook off immediately (the "why"/"how"), so curiosity carries viewers into the rest.
+   - Each scene: `voice` (one sentence, 8–15 words, conversational), `hl` (1–2 key words to turn yellow), `bg` (photo name or animated background), `cam` (start, end) moves, optional `fx`.
+   - Camera: on the hook, start framed on the subject (w 0.6–0.8) and keep moving; push in (w 0.4–0.6) on details, pan across for "many/millions" ideas. Every photo scene must move.
    - Use `fx=["glints"]` on bright/sparkly photos (snow, water, ice, stars), `"dim"` when graphics are drawn on top, `"rays"`/`"merge"` only for light/color facts. Optional `draw` for simple labeled graphics.
    - `particles`: "snow" for winter, "bubbles" for water/ocean, "dust" for warm/land topics, "stars" for space. `music`: 0–3, spread them across the batch so neighbouring videos sound different.
    - `VIDEOS` list: `slug`, `style="premium"`, `spec`, `title` (curiosity gap, under 60 chars, ends with an emoji + ` #shorts`), `description` (1–2 lines + a question to drive comments + "Follow for a new fact every day!"), `hashtags` (exactly 5: `#shorts #didyouknow #facts` + 2 topic tags), `sources` (the URLs you verified).

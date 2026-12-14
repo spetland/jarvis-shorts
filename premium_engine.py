@@ -48,6 +48,9 @@ CAP = ImageFont.truetype(F_BOLD, 92)
 TAGF = ImageFont.truetype(F_SEMI, 40)
 OUTF = ImageFont.truetype(F_BOLD, 104)
 BTNF = ImageFont.truetype(F_BOLD, 58)
+HOOKF = ImageFont.truetype(F_BOLD, 112)
+_top = (np.clip(1 - np.linspace(0, 1, 900), 0, 1) ** 1.5 * 170).reshape(-1, 1)
+TOPSHADE = Image.new("RGBA", (W, 900), (0, 0, 0, 255)); TOPSHADE.putalpha(Image.fromarray(np.repeat(_top, W, 1).astype(np.uint8), "L"))
 
 def _star(size):
     s = Image.new("RGBA", (size * 2, size * 2), (0, 0, 0, 0)); d = ImageDraw.Draw(s); c = size
@@ -224,6 +227,38 @@ def tag(img, lt):
     d.text((W / 2, 290), txt, font=TAGF, fill=(255, 255, 255), anchor="mm")
     lay.putalpha(lay.getchannel("A").point(lambda v: int(v * a))); img.alpha_composite(lay)
 
+def wrap_words(d, words, font, maxw):
+    lines, cur = [], []
+    for w in words:
+        if cur and d.textlength(" ".join(cur + [w]), font=font) > maxw: lines.append(cur); cur = []
+        cur.append(w)
+    if cur: lines.append(cur)
+    return lines
+
+def hook_title(img, text, hl, lt, dur):
+    """The hook, big and bold at the top from the very first frame (so nobody sees an empty screen)."""
+    a = 1 - ease((lt - (dur - 0.3)) / 0.3)
+    if a <= 0: return
+    img.alpha_composite(TOPSHADE.copy() if a >= 1 else Image.fromarray((np.array(TOPSHADE) * [1, 1, 1, a]).astype(np.uint8)), (0, 0))
+    lay = Image.new("RGBA", (W, 700), (0, 0, 0, 0)); sh = Image.new("RGBA", (W, 700), (0, 0, 0, 0))
+    d, sd = ImageDraw.Draw(lay), ImageDraw.Draw(sh)
+    lines = wrap_words(d, text.split(), HOOKF, (W - 150) / 1.07)[:3]
+    y = 40
+    for ln in lines:
+        sp = d.textlength(" ", font=HOOKF); widths = [d.textlength(w, font=HOOKF) for w in ln]
+        x = (W - sum(widths) - sp * (len(ln) - 1)) / 2
+        for w, ww in zip(ln, widths):
+            col = YELLOW if is_key(w, hl) else (255, 255, 255, 255)
+            sd.text((x, y + 8), w, font=HOOKF, fill=(0, 0, 0, 235), stroke_width=10, stroke_fill=(0, 0, 0, 235))
+            d.text((x, y), w, font=HOOKF, fill=col, stroke_width=5, stroke_fill=(10, 16, 30, 255))
+            x += ww + sp
+        y += 132
+    sh = sh.filter(ImageFilter.GaussianBlur(10)); sh.alpha_composite(lay)
+    sc = 1.07 - 0.07 * eout(lt / 0.18)                      # quick "pop" in (stays inside the frame)
+    if sc > 1.001: sh = sh.resize((int(W * sc), int(700 * sc)), Image.LANCZOS)
+    if a < 1: sh.putalpha(sh.getchannel("A").point(lambda v: int(v * a)))
+    img.alpha_composite(sh, (int((W - sh.width) / 2), int(250 - (sh.height - 700) / 2)))
+
 # ------------------------------------------------------------------ audio helpers
 def load_wav(p):
     import soundfile as sf
@@ -281,12 +316,13 @@ def soundtrack(scenes, dur, music_idx, path):
         wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(SR); wf.writeframes((mix * 32767).astype(np.int16).tobytes())
 
 # ------------------------------------------------------------------ render
-def render(spec, out, work, voice="af_heart", speed=1.05):
+def render(spec, out, work, voice="af_heart", speed=1.1):
     os.makedirs(work, exist_ok=True)
     rng = random.Random(11)
     photos = {k: Photo(v) for k, v in spec.get("photos", {}).items()}
     scenes = [dict(s) for s in spec["scenes"]]
     first = scenes[0]
+    hook_text = spec.get("hook_text") or first["voice"]
     outro = dict(voice=OUTRO_VOICE, hl={"FOLLOW", "NEW"}, bg=first["bg"], outro=True,
                  cam=tuple(reversed(first["cam"])) if "cam" in first else None, fx=["glints"] if first["bg"] in photos else [])
     scenes.append(outro)
@@ -296,7 +332,8 @@ def render(spec, out, work, voice="af_heart", speed=1.05):
     for i, s in enumerate(scenes):
         p = f"{work}/vo_{i}.wav"; tts(s["voice"], p, voice, speed); v = load_wav(p)
         nz = np.nonzero(np.abs(v) > 0.02)[0]; lead, tail = (nz[0] / SR, nz[-1] / SR) if len(nz) else (0, len(v) / SR)
-        s.update(audio=v, start=t, vo_at=t + 0.25, dur=0.25 + len(v) / SR + (0.35 if i < len(scenes) - 1 else 1.2))
+        lead_in = 0.03 if i == 0 else 0.1                   # hook voice starts on the first frame
+        s.update(audio=v, start=t, vo_at=t + lead_in, dur=lead_in + len(v) / SR + (0.18 if i < len(scenes) - 1 else 0.9))
         words = s["voice"].split(); wl = np.array([len(x) + 1.5 for x in words]); c = np.cumsum(wl) / wl.sum()
         s["words"] = [(words[k], s["vo_at"] + lead + (tail - lead) * (c[k] - wl[k] / wl.sum())) for k in range(len(words))]
         s["chunks"] = chunk_words(s["words"])
@@ -340,10 +377,12 @@ def render(spec, out, work, voice="af_heart", speed=1.05):
         img.alpha_composite(VIGNETTE)
         rgb = img.convert("RGB"); rgb = Image.blend(rgb, ImageChops.overlay(rgb, GRAIN[i % 6]), 0.12); img = rgb.convert("RGBA")
         img.alpha_composite(BAND)
-        if idx == 0: tag(img, lt)
+        if idx == 0: hook_title(img, hook_text, first.get("hl", set()), lt, s["dur"])
         if s.get("outro"): outro_text(img, s, gt, lt)
-        else: caption(img, s, gt)
-        if gt < 0.5: img = Image.blend(Image.new("RGBA", (W, H), (0, 0, 0, 255)), img, ease(gt / 0.5))
+        elif idx > 0: caption(img, s, gt)
+        if gt < 0.3:                                        # punch-in on the first frames instead of a fade from black
+            z = 1.12 - 0.12 * eout(gt / 0.3); cw, ch = int(W / z), int(H / z)
+            img = img.crop(((W - cw) // 2, (H - ch) // 2, (W - cw) // 2 + cw, (H - ch) // 2 + ch)).resize((W, H), Image.BILINEAR)
         return img.convert("RGB")
 
     soundtrack(scenes, dur, spec.get("music", 0), f"{work}/mix.wav")
