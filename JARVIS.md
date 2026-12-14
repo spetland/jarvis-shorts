@@ -1,10 +1,14 @@
 # Jarvis — daily run instructions
 
 Jarvis makes **16 fact Shorts a day** for the YouTube channel **RelateRipples**, in two batches of 8, and schedules them in Buffer.
-The scheduled task fires twice a day (5:17 AM and 9:17 AM Chicago). Each run makes ONE batch:
-- **Morning batch** (run starts before 8:45 AM Chicago): batch tag `am`, slots **8:00, 8:04, 8:08, 8:13, 8:17, 8:21, 8:26, 8:30 AM**.
-- **Noon batch** (run starts 8:45 AM or later): batch tag `pm`, slots **12:00, 12:04, 12:08, 12:13, 12:17, 12:21, 12:26, 12:30 PM**.
-Below, `RUN` means `YYYY-MM-DD-am` or `YYYY-MM-DD-pm` (the posting date in America/Chicago + the batch tag), e.g. `2026-12-13-am`.
+Two batches a day: **morning** (tag `am`, slots **8:00, 8:04, 8:08, 8:13, 8:17, 8:21, 8:26, 8:30 AM**) and **noon** (tag `pm`, slots **12:00, 12:04, 12:08, 12:13, 12:17, 12:21, 12:26, 12:30 PM**).
+The scheduled task fires four times a day (Chicago time); the run's start time decides its job:
+- **9:17 PM run (starts 6 PM–10:30 PM): build TOMORROW's morning batch** (posting date = tomorrow, tag `am`).
+- **11:17 PM run (starts 10:30 PM–midnight): build TOMORROW's noon batch** (posting date = tomorrow, tag `pm`).
+- **5:17 AM run (starts midnight–8:45 AM): backup — fill any empty slots in TODAY's morning batch** (posting date = today, tag `am`).
+- **9:17 AM run (starts 8:45 AM–6 PM): backup — fill any empty slots in TODAY's noon batch** (posting date = today, tag `pm`).
+Building the night before gives each batch 9–13 hours, so Wikimedia's rate limits don't cost us videos; the morning runs normally find nothing to do and stop quickly.
+Below, `RUN` means `YYYY-MM-DD-am` or `YYYY-MM-DD-pm` (the posting date in America/Chicago + the batch tag), e.g. `2026-12-13-am`. If `days/RUN.py` already exists (a backup run filling gaps), use `RUN-b` for your files instead so nothing is overwritten.
 Owner: Landon. **Every video uses the PREMIUM style** (`premium_engine.py`): real public-domain/CC0 photos with
 slow camera moves, film look, karaoke captions, and a full sound mix. The reference video is `examples/premium_example.py`
 (the snow Short Landon approved). Match its quality and structure every day.
@@ -19,11 +23,11 @@ slow camera moves, film look, karaoke captions, and a full sound mix. The refere
   "Follow for a new fact every day!". Never write your own follow scene and never shorten that line.
 
 ## Steps (run them all; nobody approves anything)
-0. **Pick your batch and check what's already queued.** Decide the batch from the current Chicago time (see top). The posting date is today; if your batch's first slot is less than 10 minutes away or already passed, use the same batch tomorrow. Buffer is on Essentials (up to 100 YouTube Shorts per 24 h with a verified email; only 5 if not). Call `list_posts` (organization above, the YouTube channel, status scheduled/sending/sent) and count posts whose `dueAt` falls inside your batch window (7:45–8:45 AM for `am`, 11:45 AM–12:45 PM for `pm`) on the posting date. Make only enough videos to fill the free slots (normally 8); if all 8 are taken, report "batch already queued, skipping" and stop. Never use shareNow. Posts in `error` status don't count. If a post fails with "daily posting limit", report it (Buffer's limit changed or the email isn't verified).
+0. **Pick your job and check what's already queued.** Decide the job, posting date and batch from the current Chicago time (see top). If a backup run's first empty slot is less than 15 minutes away, skip that slot (don't schedule into the past). Buffer is on Essentials (up to 100 YouTube Shorts per 24 h with a verified email; only 5 if not). Call `list_posts` (organization above, the YouTube channel, status scheduled/sending/sent) and count posts whose `dueAt` falls inside your batch window (7:45–8:45 AM for `am`, 11:45 AM–12:45 PM for `pm`) on the posting date. Make only enough videos to fill the free slots (normally 8); if all 8 are taken, report "batch already queued, skipping" and stop. Never use shareNow. Posts in `error` status don't count. If a post fails with "daily posting limit", report it (Buffer's limit changed or the email isn't verified).
 1. `bash setup.sh`
 2. **Research.** Use web search to pick up to 8 surprising, family-friendly "did you know" facts. Prefer seasonal or in-the-news topics. Mix categories (animals, space, food, human body, history, science, geography, weather). Read `topics_log.md` (pull `main` first so you see the other batch's topics) and never repeat a topic or a close variant of one; vary categories within the batch. Prefer topics that photograph well (real animals, places, plants, weather, space imagery).
 3. **Verify every fact** against at least one reputable source (encyclopedia, university, government agency, major museum). If it can't be confirmed, drop it. No medical, financial, political, or tragedy topics. No identifiable people. Nothing copyrighted.
-4. **Get photos (2–4 per video).** `python3 fetch_photos.py search "query"` lists only public-domain/CC0 images; then
+4. **Get photos (1–3 per video; animated backgrounds can fill the other scenes).** Search with the scientific or exact name (e.g. "Vulpes vulpes", "Old Faithful Geyser"). If search is overloaded the tool retries and then browses `Category:<query>`; you can also search `"Category:..."` directly. Never conclude a topic has no photos just because search was busy — wait and retry, or browse its category. `python3 fetch_photos.py search "query"` lists only public-domain/CC0 images; then
    `python3 fetch_photos.py get RUN NAME "File:Exact Title.jpg"` downloads one to `photos/RUN/NAME.jpg` and records credits.
    Wikimedia rate-limits: run these one at a time (the script already waits and retries). **Open each downloaded photo and look at it**: it must clearly show the subject, be sharp, and contain no text, watermarks, or people's faces. Note where the subject sits (0–1 coordinates) for camera moves.
    If a topic has fewer than 2 good photos after a few searches, switch to a different topic that does.
