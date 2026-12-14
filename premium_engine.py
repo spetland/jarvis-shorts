@@ -49,6 +49,7 @@ TAGF = ImageFont.truetype(F_SEMI, 40)
 OUTF = ImageFont.truetype(F_BOLD, 104)
 BTNF = ImageFont.truetype(F_BOLD, 58)
 HOOKF = ImageFont.truetype(F_BOLD, 112)
+HOOK_FONTS = {z: ImageFont.truetype(F_BOLD, z) for z in (112, 98, 86, 76)}
 _top = (np.clip(1 - np.linspace(0, 1, 900), 0, 1) ** 1.5 * 170).reshape(-1, 1)
 TOPSHADE = Image.new("RGBA", (W, 900), (0, 0, 0, 255)); TOPSHADE.putalpha(Image.fromarray(np.repeat(_top, W, 1).astype(np.uint8), "L"))
 
@@ -242,17 +243,19 @@ def hook_title(img, text, hl, lt, dur):
     img.alpha_composite(TOPSHADE.copy() if a >= 1 else Image.fromarray((np.array(TOPSHADE) * [1, 1, 1, a]).astype(np.uint8)), (0, 0))
     lay = Image.new("RGBA", (W, 700), (0, 0, 0, 0)); sh = Image.new("RGBA", (W, 700), (0, 0, 0, 0))
     d, sd = ImageDraw.Draw(lay), ImageDraw.Draw(sh)
-    lines = wrap_words(d, text.split(), HOOKF, (W - 150) / 1.07)[:3]
-    y = 40
+    for size in (112, 98, 86, 76):                          # shrink rather than drop words: never cut the hook off
+        font = HOOK_FONTS[size]; lines = wrap_words(d, text.split(), font, (W - 150) / 1.07)
+        if len(lines) <= 3: break
+    y = 40; lh = int(size * 1.18)
     for ln in lines:
-        sp = d.textlength(" ", font=HOOKF); widths = [d.textlength(w, font=HOOKF) for w in ln]
+        sp = d.textlength(" ", font=font); widths = [d.textlength(w, font=font) for w in ln]
         x = (W - sum(widths) - sp * (len(ln) - 1)) / 2
         for w, ww in zip(ln, widths):
             col = YELLOW if is_key(w, hl) else (255, 255, 255, 255)
-            sd.text((x, y + 8), w, font=HOOKF, fill=(0, 0, 0, 235), stroke_width=10, stroke_fill=(0, 0, 0, 235))
-            d.text((x, y), w, font=HOOKF, fill=col, stroke_width=5, stroke_fill=(10, 16, 30, 255))
+            sd.text((x, y + 8), w, font=font, fill=(0, 0, 0, 235), stroke_width=10, stroke_fill=(0, 0, 0, 235))
+            d.text((x, y), w, font=font, fill=col, stroke_width=5, stroke_fill=(10, 16, 30, 255))
             x += ww + sp
-        y += 132
+        y += lh
     sh = sh.filter(ImageFilter.GaussianBlur(10)); sh.alpha_composite(lay)
     sc = 1.07 - 0.07 * eout(lt / 0.18)                      # quick "pop" in (stays inside the frame)
     if sc > 1.001: sh = sh.resize((int(W * sc), int(700 * sc)), Image.LANCZOS)
