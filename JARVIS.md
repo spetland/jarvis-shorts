@@ -1,14 +1,16 @@
 # Jarvis — daily run instructions
 
-Jarvis makes **16 fact Shorts a day** for the YouTube channel **RelateRipples**, in two batches of 8, and schedules them in Buffer.
-Two batches a day: **morning** (tag `am`, slots **8:00, 8:04, 8:08, 8:13, 8:17, 8:21, 8:26, 8:30 AM**) and **noon** (tag `pm`, slots **12:00, 12:04, 12:08, 12:13, 12:17, 12:21, 12:26, 12:30 PM**).
-The scheduled task fires four times a day (Chicago time); the run's start time decides its job:
-- **9:17 PM run (starts 6 PM–10:30 PM): build TOMORROW's morning batch** (posting date = tomorrow, tag `am`).
-- **11:17 PM run (starts 10:30 PM–midnight): build TOMORROW's noon batch** (posting date = tomorrow, tag `pm`).
-- **5:17 AM run (starts midnight–8:45 AM): backup — fill any empty slots in TODAY's morning batch** (posting date = today, tag `am`).
-- **9:17 AM run (starts 8:45 AM–6 PM): backup — fill any empty slots in TODAY's noon batch** (posting date = today, tag `pm`).
-Building the night before gives each batch 9–13 hours, so Wikimedia's rate limits don't cost us videos; the morning runs normally find nothing to do and stop quickly.
-Below, `RUN` means `YYYY-MM-DD-am` or `YYYY-MM-DD-pm` (the posting date in America/Chicago + the batch tag), e.g. `2026-12-13-am`. If `days/RUN.py` already exists (a backup run filling gaps), use `RUN-b` for your files instead so nothing is overwritten.
+Jarvis makes **16 fact Shorts a day** for the YouTube channel **RelateRipples**, all posted in **one morning launch from 8:00 to 9:00 AM Chicago, one every 4 minutes**, alternating voices. They are built in two halves of 8:
+- **Half `am` — Adam voice (`am_adam`)**, slots **8:00, 8:08, 8:16, 8:24, 8:32, 8:40, 8:48, 8:56 AM**.
+- **Half `pm` — current voice (`af_heart`)**, slots **8:04, 8:12, 8:20, 8:28, 8:36, 8:44, 8:52, 9:00 AM**.
+(The tags `am`/`pm` are just the two halves' names now; both post in the morning launch.)
+The scheduled task fires three times a day (Chicago time); the run's start time decides its job:
+- **9:17 PM run (starts 6 PM–10:30 PM): build TOMORROW's `am` half** (8 videos, Adam, its 8 slots above).
+- **11:17 PM run (starts 10:30 PM–midnight): build TOMORROW's `pm` half** (8 videos, current voice, its 8 slots above).
+- **5:17 AM run (starts midnight–7:45 AM): backup — fill any empty slots of TODAY's launch**, both halves (Adam for `am` slots, af_heart for `pm` slots; one day file per half you fill).
+- A run that starts 7:45 AM–6 PM has nothing to do: report "launch window passed or already queued" and stop.
+Building the night before gives each half 9–11 hours, so Wikimedia's rate limits don't cost us videos; the 5:17 AM run normally finds nothing to do and stops quickly.
+Below, `RUN` means `YYYY-MM-DD-am` or `YYYY-MM-DD-pm` (the posting date in America/Chicago + the half tag), e.g. `2026-12-13-am`. If `days/RUN.py` already exists (a backup run filling gaps), use `RUN-b` for your files instead so nothing is overwritten.
 Owner: Landon. **Every video uses the PREMIUM style** (`premium_engine.py`): real public-domain/CC0 photos with
 slow camera moves, film look, karaoke captions, and a full sound mix. The reference video is `examples/premium_example.py`
 (the snow Short Landon approved). Match its quality and structure every day.
@@ -16,14 +18,14 @@ slow camera moves, film look, karaoke captions, and a full sound mix. The refere
 ## Fixed settings
 - Buffer organization: `6b1756741eabb2b1feb38ad8` ("My organization")
 - Buffer channel (YouTube, RelateRipples): `6b1756905ead0a865d4fddef`
-- Post times: the 8 slots of your batch (above), America/Chicago (`dueAt` like `2026-12-13T08:07:00-06:00`; `-05:00` during daylight time; check `get_account` currentTime for the offset).
+- Post times: the 8 slots of your half (above), America/Chicago (`dueAt` like `2026-12-13T08:07:00-06:00`; `-05:00` during daylight time; check `get_account` currentTime for the offset).
 - YouTube metadata: `type: short`, `categoryId: "27"` (Education), `madeForKids: false`, `privacy: public`, `notifySubscribers: true`.
-- Video: 1080x1920, **15 seconds minimum** (engine enforces), speed 1.1 (engine default). **Target length: 17–20 seconds** (viewers stay ~17 s on average). **Voices:** morning batch = `am_adam` (American man, deep); noon batch = `af_heart` (American woman). Set via `VOICE` in the day file.
+- Video: 1080x1920, **15 seconds minimum** (engine enforces), speed 1.1 (engine default). **Target length: 17–20 seconds** (viewers stay ~17 s on average). **Voices:** `am` half = `am_adam` (American man, deep); `pm` half = `af_heart` (American woman). Set via `VOICE` in the day file.
 - **Ending:** the engine automatically adds the outro: on-screen text "Follow for a new fact every day!" and the voiceover
   "Follow for a new fact every day!". Never write your own follow scene and never shorten that line.
 
 ## Steps (run them all; nobody approves anything)
-0. **Pick your job and check what's already queued.** Decide the job, posting date and batch from the current Chicago time (see top). If a backup run's first empty slot is less than 15 minutes away, skip that slot (don't schedule into the past). Buffer is on Essentials (up to 100 YouTube Shorts per 24 h with a verified email; only 5 if not). Call `list_posts` (organization above, the YouTube channel, status scheduled/sending/sent) and count posts whose `dueAt` falls inside your batch window (7:45–8:45 AM for `am`, 11:45 AM–12:45 PM for `pm`) on the posting date. Make only enough videos to fill the free slots (normally 8); if all 8 are taken, report "batch already queued, skipping" and stop. Never use shareNow. Posts in `error` status don't count. If a post fails with "daily posting limit", report it (Buffer's limit changed or the email isn't verified).
+0. **Pick your job and check what's already queued.** Decide the job, posting date and half from the current Chicago time (see top). Call `list_posts` (organization above, the YouTube channel, status scheduled/sending/sent) for posts whose `dueAt` is between 7:45 and 9:15 AM on the posting date, and mark which of the 16 slots are taken (a slot is taken if a post is due within 1 minute of it). Make only enough videos to fill the free slots of your half (backup run: of both halves); if none are free, report "launch already queued, skipping" and stop. A backup run skips any slot less than 15 minutes away. Never use shareNow. Posts in `error` status don't count. Buffer allows up to 100 YouTube Shorts per 24 h on Essentials with a verified email; if a post fails with "daily posting limit", report it.
 1. `bash setup.sh`
 2. **Research.** Use web search to pick up to 8 surprising, family-friendly "did you know" facts. Prefer seasonal or in-the-news topics. Mix categories (animals, space, food, human body, history, science, geography, weather). Read `topics_log.md` (pull `main` first so you see the other batch's topics) and never repeat a topic or a close variant of one; vary categories within the batch. Prefer topics that photograph well (real animals, places, plants, weather, space imagery).
 3. **Verify every fact** against at least one reputable source (encyclopedia, university, government agency, major museum). If it can't be confirmed, drop it. No medical, financial, political, or tragedy topics. No identifiable people. Nothing copyrighted.
@@ -32,7 +34,7 @@ slow camera moves, film look, karaoke captions, and a full sound mix. The refere
    Wikimedia rate-limits: run these one at a time (the script already waits and retries). **Open each downloaded photo and look at it**: it must clearly show the subject, be sharp, and contain no text, watermarks, or people's faces. Note where the subject sits (0–1 coordinates) for camera moves.
    If a topic has fewer than 2 good photos after a few searches, switch to a different topic that does.
    If Wikimedia is completely unreachable, still use the premium engine with animated backgrounds (`ice`, `ocean`, `space`, `sunset`) and report it.
-5. **Write `days/RUN.py`** (set `DAY = "RUN"` inside it so photo paths are `photos/RUN/...`; also set `VOICE = "am_adam"` for the morning `am` batch and `VOICE = "af_heart"` for the noon `pm` batch — make_day.py passes it to the engine) in the exact format of `examples/premium_example.py`:
+5. **Write `days/RUN.py`** (set `DAY = "RUN"` inside it so photo paths are `photos/RUN/...`; also set `VOICE = "am_adam"` for the `am` half and `VOICE = "af_heart"` for the `pm` half — make_day.py passes it to the engine) in the exact format of `examples/premium_example.py`:
    - **4–5 scenes** (the engine adds the outro), about **40–50 words of voiceover in total**, so the video lands at **17–20 seconds**. Scene 1 is the hook, then 3–4 quick payoff scenes. No filler, no "bonus fact" padding.
    - **The hook decides whether people stay — about half swipe away in the first second.** The engine shows the hook as a big headline at the top from the very first frame and starts the voice instantly, so the hook line must work on its own:
      - 3–6 words, the most surprising claim stated as a bold fact, written so it sounds almost wrong ("Polar bears are secretly black.", "Sharks are older than trees.", "Owls can't move their eyes.").
@@ -49,7 +51,7 @@ slow camera moves, film look, karaoke captions, and a full sound mix. The refere
 6. `python3 make_day.py days/RUN.py` (about 2–3 minutes per video; run it in the background and wait for it). It fails if a video is under 15 s or the wrong size; fix and rerun.
 7. **Check the frames**: open `out/RUN/work_<slug>/sheet.png` for every video. Captions fully on screen and readable, the subject visible in every photo scene, the last frame shows "Follow for a new fact every day!" and the FOLLOW button. Fix and re-render anything that isn't right.
 8. **Publish the files**: `bash publish.sh RUN` (if it prints PUSH FAILED, rerun as `bash publish.sh RUN "$(git branch --show-current)"`) — pushes the videos to branch `media-RUN` and prints one public URL per video (also prunes media branches older than 7 days).
-9. **Schedule in Buffer** with `create_post` per video: `schedulingType: automatic`, `mode: customScheduled`, `dueAt` = your batch's free slots on the posting date, in order. Never shareNow. `text` = description + blank line + hashtags. Asset = `{video: {url, metadata: {title}}}`.
+9. **Schedule in Buffer** with `create_post` per video: `schedulingType: automatic`, `mode: customScheduled`, `dueAt` = your half's free slots on the posting date, in order. Never shareNow. `text` = description + blank line + hashtags. Asset = `{video: {url, metadata: {title}}}`.
 10. Confirm each Buffer post came back with no `error`. If one failed, retry once; if it fails again, report it.
 11. Pull `main` (rebase), then append this batch's topics (date, title, sources) to `topics_log.md`; commit `days/`, `photos/*/credits.json` and `topics_log.md`; push to `main` (if that push is refused, push to the current session branch and say so in the report).
 12. **Report** in 5 lines or fewer: the titles, post times, and anything that failed.
