@@ -6,19 +6,19 @@ VOICE = "am_adam"
 P = lambda name: os.path.join("photos", DAY, name + ".jpg")
 
 PLUTO = dict(
-    photos={"a": P("pl1"), "b": P("pl2"), "c": P("pl3")},
+    photos={"a": P("pl1t"), "b": P("pl2t"), "c": P("pl3t")},
     music=2, particles="stars",
     scenes=[
         dict(voice="Pluto is smaller than America.", hl={"SMALLER"},
-             bg="b", cam=((0.5, 0.5, 0.75), (0.5, 0.5, 0.6))),
+             bg="b", cam=((0.5, 0.5, 1.0), (0.5, 0.52, 0.8))),
         dict(voice="From edge to edge, it's only about fourteen hundred seventy miles wide.", hl={"FOURTEEN", "HUNDRED"},
-             bg="a", cam=((0.25, 0.5, 0.6), (0.75, 0.5, 0.6))),
+             bg="a", cam=((0.5, 0.5, 0.75), (0.5, 0.5, 1.0))),
         dict(voice="That's roughly half the width of the United States.", hl={"HALF"},
-             bg="c", cam=((0.5, 0.5, 0.9), (0.5, 0.5, 0.7))),
+             bg="c", cam=((0.5, 0.5, 1.0), (0.5, 0.5, 0.85))),
         dict(voice="It's even smaller than our own Moon.", hl={"MOON"},
              bg="space"),
         dict(voice="And in 2015, a NASA probe spotted a giant heart on its surface!", hl={"HEART"},
-             bg="b", cam=((0.5, 0.5, 0.8), (0.62, 0.62, 0.45))),
+             bg="b", cam=((0.5, 0.5, 1.0), (0.6, 0.56, 0.5))),
     ])
 
 FLAMINGO = dict(
@@ -95,6 +95,22 @@ WOODPECKER = dict(
              bg="a", cam=((0.5, 0.45, 0.4), (0.5, 0.5, 0.85))),
     ])
 
+STONEHENGE = dict(
+    photos={"sun": P("sh1"), "paint": P("sh2")},
+    music=3, particles="dust",
+    scenes=[
+        dict(voice="Stonehenge stones traveled 150 miles.", hl={"150"},
+             bg="sun", cam=((0.62, 0.6, 0.65), (0.62, 0.62, 0.45))),
+        dict(voice="Its smaller bluestones came all the way from the Preseli Hills in Wales.", hl={"WALES"},
+             bg="paint", cam=((0.5, 0.5, 0.9), (0.67, 0.57, 0.45))),
+        dict(voice="Each one weighs a few tons, and people hauled them there thousands of years ago.", hl={"TONS"},
+             bg="sun", cam=((0.25, 0.4, 0.6), (0.62, 0.62, 0.5))),
+        dict(voice="The whole monument is also lined up with the Sun.", hl={"SUN"},
+             bg="sunset"),
+        dict(voice="At the winter solstice, next week, the Sun sets in line with its stones!", hl={"SOLSTICE"},
+             bg="sun", cam=((0.62, 0.6, 0.4), (0.4, 0.5, 0.95)), fx=["rays"]),
+    ])
+
 VIDEOS = [
     dict(slug="pluto", style="premium", spec=PLUTO,
          title="Pluto Is Smaller Than America 🪐 #shorts",
@@ -137,3 +153,12 @@ VIDEOS = [
                   "https://tpwd.texas.gov/publications/nonpwdpubs/introducing_birds/woodpeckers",
                   "https://blog.lauraerickson.com/2014/12/more-about-bird-tongues-than-normal.html"]),
 ]
+
+VIDEOS.append(
+    dict(slug="stonehenge", style="premium", spec=STONEHENGE,
+         title="Stonehenge's Stones Traveled 150 Miles 🌅 #shorts",
+         description="Stonehenge's bluestones were brought from the Preseli Hills in Wales, about 150 miles away, and the monument lines up with the winter solstice sunset! 🌅 How do you think they moved them? Follow for a new fact every day!",
+         hashtags="#shorts #didyouknow #facts #history #stonehenge",
+         sources=["https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/",
+                  "https://www.english-heritage.org.uk/visit/places/stonehenge/things-to-do/stone-circle/celestial-stonehenge/",
+                  "https://www.ucl.ac.uk/news/2024/dec/stonehenge-may-have-been-built-unify-people-ancient-britain"]))
