@@ -43,7 +43,7 @@ DEATHVALLEY = dict(
     scenes=[
         dict(voice="Death Valley once hit 134 degrees.", hl={"134"},
              bg="zab", cam=((0.5, 0.6, 1.0), (0.5, 0.62, 0.8))),
-        dict(voice="Back in July 1913, that set the world record for the hottest air ever measured.", hl={"RECORD"},
+        dict(voice="In July 1913, that set the world record for the hottest air ever measured.", hl={"RECORD"},
              bg="bad", cam=((0.3, 0.55, 1.0), (0.7, 0.55, 1.0))),
         dict(voice="Its lowest point, Badwater Basin, sits 282 feet below sea level.", hl={"BELOW"},
              bg="sunset"),
@@ -61,8 +61,10 @@ BAMBOO = dict(
              bg="forest", cam=((0.5, 0.7, 0.6), (0.5, 0.3, 0.6))),
         dict(voice="Some species shoot up almost three feet in just twenty-four hours.", hl={"THREE", "FEET"},
              bg="grove", cam=((0.45, 0.8, 0.45), (0.5, 0.2, 0.45))),
-        dict(voice="That's about an inch and a half every single hour!", hl={"HOUR"},
+        dict(voice="That's about an inch and a half every single hour.", hl={"HOUR"},
              bg="road", cam=((0.35, 0.5, 1.0), (0.65, 0.45, 1.0))),
+        dict(voice="Stand still long enough, and you could almost watch it get taller!", hl={"WATCH"},
+             bg="forest", cam=((0.5, 0.3, 0.8), (0.5, 0.6, 1.0))),
     ])
 
 HONEY = dict(
@@ -87,10 +89,12 @@ WOODPECKER = dict(
     scenes=[
         dict(voice="Woodpecker tongues wrap around their skulls.", hl={"SKULLS"},
              bg="a", cam=((0.52, 0.5, 1.0), (0.52, 0.45, 0.75))),
-        dict(voice="When pulled back, the tongue's bony support loops over the back of the head.", hl={"LOOPS"},
+        dict(voice="When pulled back, the tongue's bony support loops all the way around the back of its head.", hl={"LOOPS"},
              bg="b", cam=((0.45, 0.5, 1.0), (0.46, 0.45, 0.75))),
         dict(voice="That lets a Northern Flicker stick its tongue two inches past its beak.", hl={"TWO", "INCHES"},
              bg="c", cam=((0.58, 0.55, 1.0), (0.55, 0.55, 0.75))),
+        dict(voice="It's like a measuring tape coiled up inside its skull.", hl={"MEASURING", "TAPE"},
+             bg="b", cam=((0.46, 0.45, 0.75), (0.45, 0.5, 1.0))),
         dict(voice="Many woodpeckers have barbed tongue tips that spear bugs hiding deep in tree bark!", hl={"BARBED"},
              bg="a", cam=((0.52, 0.45, 0.75), (0.5, 0.5, 1.0))),
     ])
@@ -102,7 +106,7 @@ STONEHENGE = dict(
         dict(voice="Stonehenge stones traveled 150 miles.", hl={"150"},
              bg="sun", cam=((0.62, 0.6, 1.0), (0.62, 0.62, 0.75))),
         dict(voice="Its smaller bluestones came all the way from the Preseli Hills in Wales.", hl={"WALES"},
-             bg="paint", cam=((0.67, 0.55, 1.0), (0.67, 0.57, 0.75))),
+             bg="paint", cam=((0.4, 0.55, 1.0), (0.38, 0.57, 0.75))),
         dict(voice="Each weighs a few tons, and people hauled them there thousands of years ago.", hl={"TONS"},
              bg="sun", cam=((0.35, 0.5, 1.0), (0.62, 0.55, 1.0))),
         dict(voice="And at the winter solstice, next week, the setting Sun lines up with its stones!", hl={"SOLSTICE"},
