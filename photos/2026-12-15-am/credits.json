@@ -23,12 +23,6 @@
   "artist": "Pacific Southwest Region USFWS from Sacramento, US",
   "page": "https://commons.wikimedia.org/wiki/File:Flamingo_fluffing_its_feathers_(40463380662).jpg"
  },
- "dv1": {
-  "title": "File:2015-10-17 12-57-59 USA Death Valley NP P JH pano 10 images (53617348221).jpg",
-  "license": "CC0",
-  "artist": "Jan Helebrant",
-  "page": "https://commons.wikimedia.org/wiki/File:2015-10-17_12-57-59_USA_Death_Valley_NP_P_JH_pano_10_images_(53617348221).jpg"
- },
  "wp1": {
   "title": "File:Birds of Russell Cave (616f3fe1-41dc-4345-8c8e-d18b68d32984).JPG",
   "license": "Public domain",
@@ -157,5 +151,23 @@
   "artist": "NASA / Johns Hopkins University Applied Physics Laboratory / Southwest Research Institute",
   "page": "https://commons.wikimedia.org/wiki/File:Pluto-01_Stern_03_Pluto_Color_TXT.jpg",
   "note": "padded with black to 9:16"
+ },
+ "rb3": {
+  "title": "File:Rainbow arches over the irrigation wheel line.jpg",
+  "license": "Public domain",
+  "artist": "U.S. Fish and Wildlife Service",
+  "page": "https://commons.wikimedia.org/wiki/File:Rainbow_arches_over_the_irrigation_wheel_line.jpg"
+ },
+ "rb4": {
+  "title": "File:Summer rainbow in swamp over lakes.jpg",
+  "license": "Public domain",
+  "artist": "U.S. Fish and Wildlife Service",
+  "page": "https://commons.wikimedia.org/wiki/File:Summer_rainbow_in_swamp_over_lakes.jpg"
+ },
+ "rb5": {
+  "title": "File:Rainbow scenic on sky.jpg",
+  "license": "Public domain",
+  "artist": "Stolz Gary M, U.S. Fish and Wildlife Service",
+  "page": "https://commons.wikimedia.org/wiki/File:Rainbow_scenic_on_sky.jpg"
  }
 }
