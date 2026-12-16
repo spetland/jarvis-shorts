@@ -1,12 +1,12 @@
 # Jarvis — daily run instructions
 
-Jarvis makes **16 fact Shorts a day** for the YouTube channel **RelateRipples**, all posted in **one morning launch from 8:00 to 9:00 AM Chicago, one every 4 minutes**, alternating voices. They are built in two halves of 8:
-- **Half `am` — Adam voice (`am_adam`)**, slots **8:00, 8:08, 8:16, 8:24, 8:32, 8:40, 8:48, 8:56 AM**.
-- **Half `pm` — current voice (`af_heart`)**, slots **8:04, 8:12, 8:20, 8:28, 8:36, 8:44, 8:52, 9:00 AM**.
+Jarvis makes **10 fact Shorts a day** for the YouTube channel **RelateRipples**, all posted in **one morning launch from 8:00 to 9:00 AM Chicago, about one every 6–7 minutes**, alternating voices. They are built in two halves of 5:
+- **Half `am` — Adam voice (`am_adam`)**, slots **8:00, 8:13, 8:26, 8:40, 8:53 AM**.
+- **Half `pm` — current voice (`af_heart`)**, slots **8:06, 8:20, 8:33, 8:46, 9:00 AM**.
 (The tags `am`/`pm` are just the two halves' names now; both post in the morning launch.)
 The scheduled task fires three times a day (Chicago time); the run's start time decides its job:
-- **9:17 PM run (starts 6 PM–10:30 PM): build TOMORROW's `am` half** (8 videos, Adam, its 8 slots above).
-- **11:17 PM run (starts 10:30 PM–midnight): build TOMORROW's `pm` half** (8 videos, current voice, its 8 slots above).
+- **9:17 PM run (starts 6 PM–10:30 PM): build TOMORROW's `am` half** (5 videos, Adam, its 8 slots above).
+- **11:17 PM run (starts 10:30 PM–midnight): build TOMORROW's `pm` half** (5 videos, current voice, its 8 slots above).
 - **5:17 AM run (starts midnight–7:45 AM): backup — fill any empty slots of TODAY's launch**, both halves (Adam for `am` slots, af_heart for `pm` slots; one day file per half you fill).
 - A run that starts 7:45 AM–6 PM has nothing to do: report "launch window passed or already queued" and stop.
 Building the night before gives each half 9–11 hours, so Wikimedia's rate limits don't cost us videos; the 5:17 AM run normally finds nothing to do and stops quickly.
@@ -18,16 +18,16 @@ slow camera moves, film look, karaoke captions, and a full sound mix. The refere
 ## Fixed settings
 - Buffer organization: `6b1756741eabb2b1feb38ad8` ("My organization")
 - Buffer channel (YouTube, RelateRipples): `6b1756905ead0a865d4fddef`
-- Post times: the 8 slots of your half (above), America/Chicago (`dueAt` like `2026-12-13T08:07:00-06:00`; `-05:00` during daylight time; check `get_account` currentTime for the offset).
+- Post times: the 5 slots of your half (above), America/Chicago (`dueAt` like `2026-12-13T08:07:00-06:00`; `-05:00` during daylight time; check `get_account` currentTime for the offset).
 - YouTube metadata: `type: short`, `categoryId: "27"` (Education), `madeForKids: false`, `privacy: public`, `notifySubscribers: true`.
 - Video: 1080x1920, **15 seconds minimum** (engine enforces), speed 1.1 (engine default). **Target length: 17–20 seconds** (viewers stay ~17 s on average). **Voices:** `am` half = `am_adam` (American man, deep); `pm` half = `af_heart` (American woman). Set via `VOICE` in the day file.
 - **Ending:** the engine automatically adds the outro: on-screen text "Follow for a new fact every day!" and the voiceover
   "Follow for a new fact every day!". Never write your own follow scene and never shorten that line.
 
 ## Steps (run them all; nobody approves anything)
-0. **Pick your job and check what's already queued.** Decide the job, posting date and half from the current Chicago time (see top). Call `list_posts` (organization above, the YouTube channel, status scheduled/sending/sent) for posts whose `dueAt` is between 7:45 and 9:15 AM on the posting date, and mark which of the 16 slots are taken (a slot is taken if a post is due within 1 minute of it). Make only enough videos to fill the free slots of your half (backup run: of both halves); if none are free, report "launch already queued, skipping" and stop. A backup run skips any slot less than 15 minutes away. Never use shareNow. Posts in `error` status don't count. Buffer allows up to 100 YouTube Shorts per 24 h on Essentials with a verified email; if a post fails with "daily posting limit", report it.
+0. **Pick your job and check what's already queued.** Decide the job, posting date and half from the current Chicago time (see top). Call `list_posts` (organization above, the YouTube channel, status scheduled/sending/sent) for posts whose `dueAt` is between 7:45 and 9:15 AM on the posting date, and mark which of the 10 slots are taken (a slot is taken if a post is due within 1 minute of it). Make only enough videos to fill the free slots of your half (backup run: of both halves); if none are free, report "launch already queued, skipping" and stop. A backup run skips any slot less than 15 minutes away. Never use shareNow. Posts in `error` status don't count. Buffer allows up to 100 YouTube Shorts per 24 h on Essentials with a verified email; if a post fails with "daily posting limit", report it.
 1. `bash setup.sh`
-2. **Research.** Use web search to pick up to 8 surprising, family-friendly "did you know" facts. Prefer seasonal or in-the-news topics. Mix categories (animals, space, food, human body, history, science, geography, weather). Read `topics_log.md` (pull `main` first so you see the other batch's topics) and never repeat a topic or a close variant of one; vary categories within the batch. Prefer topics that photograph well (real animals, places, plants, weather, space imagery).
+2. **Research.** Use web search to pick up to 5 surprising, family-friendly "did you know" facts. Prefer seasonal or in-the-news topics. Mix categories (animals, space, food, human body, history, science, geography, weather). Read `topics_log.md` (pull `main` first so you see the other batch's topics) and never repeat a topic or a close variant of one; vary categories within the batch. Prefer topics that photograph well (real animals, places, plants, weather, space imagery).
 3. **Verify every fact** against at least one reputable source (encyclopedia, university, government agency, major museum). If it can't be confirmed, drop it. No medical, financial, political, or tragedy topics. No identifiable people. Nothing copyrighted.
 4. **Get photos (1–3 per video; animated backgrounds can fill the other scenes).** Search with the scientific or exact name (e.g. "Vulpes vulpes", "Old Faithful Geyser"). If search is overloaded the tool retries and then browses `Category:<query>`; you can also search `"Category:..."` directly. Never conclude a topic has no photos just because search was busy — wait and retry, or browse its category. `python3 fetch_photos.py search "query"` lists only public-domain/CC0 images; then
    `python3 fetch_photos.py get RUN NAME "File:Exact Title.jpg"` downloads one to `photos/RUN/NAME.jpg` and records credits.
