@@ -5,8 +5,8 @@ Jarvis makes **10 fact Shorts a day** for the YouTube channel **RelateRipples**,
 - **Half `pm` — current voice (`af_heart`)**, slots **8:06, 8:20, 8:33, 8:46, 9:00 AM**.
 (The tags `am`/`pm` are just the two halves' names now; both post in the morning launch.)
 The scheduled task fires three times a day (Chicago time); the run's start time decides its job:
-- **9:17 PM run (starts 6 PM–10:30 PM): build TOMORROW's `am` half** (5 videos, Adam, its 8 slots above).
-- **11:17 PM run (starts 10:30 PM–midnight): build TOMORROW's `pm` half** (5 videos, current voice, its 8 slots above).
+- **9:17 PM run (starts 6 PM–10:30 PM): build TOMORROW's `am` half** (5 videos, Adam, its 5 slots above).
+- **11:17 PM run (starts 10:30 PM–midnight): build TOMORROW's `pm` half** (5 videos, current voice, its 5 slots above).
 - **5:17 AM run (starts midnight–7:45 AM): backup — fill any empty slots of TODAY's launch**, both halves (Adam for `am` slots, af_heart for `pm` slots; one day file per half you fill).
 - A run that starts 7:45 AM–6 PM has nothing to do: report "launch window passed or already queued" and stop.
 Building the night before gives each half 9–11 hours, so Wikimedia's rate limits don't cost us videos; the 5:17 AM run normally finds nothing to do and stops quickly.
