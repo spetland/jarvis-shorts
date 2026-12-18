@@ -87,3 +87,8 @@ Do not add new effects without asking Landon.
 
 ## Daily progress log
 - 2026-12-18 (pm run, 11:17 PM Dec 17): Windsor channel data through Dec 15 — Dec 15: 7,059 views, 2,906 engaged, +5 net subs. Running engaged total Dec 12-15: 17,263 / 3,000,000. Comments: 1 new in 48 h (abusive), 0 replies. Built 2026-12-18 pm half (pisa, causeway, moon, crow, seahorse).
+
+## ChatGPT production handoff (TRIAL, set up Dec 18; not live yet)
+Landon wants ChatGPT to produce videos from Jarvis's briefs. Drive (landons8810 account): folder "RelateRipples Production" 1iAuyKkOEjWXDO1o4nFMMeI94THBNl3la → "Daily Briefs" 1bwT_R8iNje4aN-i_oRpaDxgO2ZHjVLeR, "Finished Videos" 15xZo7DLGasoqb4N1LhHeU9OULmw54gZU. Rules are in "READ ME FIRST" in that folder (brief name YYYY-MM-DD_HHMM_slug.txt → MP4 with the same name; MP4s due 6:00 AM Central).
+Until Landon says the trial passed, Jarvis keeps building all 10 videos itself; nothing from Finished Videos is posted without the review below.
+Review before posting any ChatGPT MP4: 1080x1920, 17-20 s, narration matches the brief (no new claims), "Follow for a new fact every day!" spoken and shown, sponsor bar, calm style, rights-cleared visuals. If its .txt note says AI-GENERATED VISUALS, set YouTube isAiGenerated=true on the Buffer post. A missing or failed video means Jarvis builds that slot itself.
