@@ -3,5 +3,6 @@
   "name": "Northbound Sites",
   "logo": "brand/northbound_logo.png",
   "outro_line1": "LINK IN BIO",
-  "outro_line2": "to learn more about Northbound Sites"
+  "outro_line2": "to learn more about Northbound Sites",
+  "url": "https://northboundsites.netlify.app"
 }
