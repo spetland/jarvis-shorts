@@ -236,7 +236,7 @@ def wrap_words(d, words, font, maxw):
     if cur: lines.append(cur)
     return lines
 
-def hook_title(img, text, hl, lt, dur):
+def hook_title(img, text, hl, lt, dur, y0=250):
     """The hook, big and bold at the top from the very first frame (so nobody sees an empty screen)."""
     a = 1 - ease((lt - (dur - 0.3)) / 0.3)
     if a <= 0: return
@@ -260,7 +260,7 @@ def hook_title(img, text, hl, lt, dur):
     sc = 1.07 - 0.07 * eout(lt / 0.18)                      # quick "pop" in (stays inside the frame)
     if sc > 1.001: sh = sh.resize((int(W * sc), int(700 * sc)), Image.LANCZOS)
     if a < 1: sh.putalpha(sh.getchannel("A").point(lambda v: int(v * a)))
-    img.alpha_composite(sh, (int((W - sh.width) / 2), int(250 - (sh.height - 700) / 2)))
+    img.alpha_composite(sh, (int((W - sh.width) / 2), int(y0 - (sh.height - 700) / 2)))
 
 # ------------------------------------------------------------------ audio helpers
 def load_wav(p):

@@ -133,6 +133,53 @@ def align(words, groups, total):
     return groups
 
 
+# ------------------------------------------------------------------ sponsor badge
+NAVY = (17, 37, 62)
+
+
+def load_sponsor(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), "brand", "sponsor.json")):
+    import json
+    try:
+        cfg = json.load(open(path))
+    except Exception:
+        return None
+    if not cfg.get("enabled"): return None
+    root = os.path.dirname(os.path.dirname(path))
+    logo = Image.open(os.path.join(root, cfg["logo"])).convert("RGBA")
+    # "Presented by" card, shown at the top for the whole video
+    lw = 500; logo_s = logo.resize((lw, int(logo.height * lw / logo.width)), Image.LANCZOS)
+    small = ImageFont.truetype(pe.F_SEMI, 26)
+    cw, ch = lw + 40, logo_s.height + 52
+    card = Image.new("RGBA", (cw, ch), (0, 0, 0, 0)); d = ImageDraw.Draw(card)
+    d.rounded_rectangle([0, 0, cw - 1, ch - 1], 26, fill=NAVY + (238,), outline=(140, 200, 245, 200), width=3)
+    d.text((cw / 2, 26), "PRESENTED BY", font=small, fill=(200, 215, 235), anchor="mm")
+    card.alpha_composite(logo_s, (20, 42))
+    # end-scene card: link in bio
+    big = ImageFont.truetype(pe.F_BOLD, 64); mid = ImageFont.truetype(pe.F_SEMI, 36)
+    l1, l2 = cfg.get("outro_line1", "LINK IN BIO"), cfg.get("outro_line2", "to learn more about " + cfg["name"])
+    tmp = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+    ow = int(max(tmp.textlength(l1, font=big), tmp.textlength(l2, font=mid), lw) + 70)
+    lw2 = 330; logo2 = logo.resize((lw2, int(logo.height * lw2 / logo.width)), Image.LANCZOS)
+    oh = 64 + 18 + 44 + 14 + logo2.height + 34
+    oc = Image.new("RGBA", (ow, oh), (0, 0, 0, 0)); d = ImageDraw.Draw(oc)
+    d.rounded_rectangle([0, 0, ow - 1, oh - 1], 30, fill=NAVY + (242,), outline=(140, 200, 245, 220), width=3)
+    d.text((ow / 2, 52), l1, font=big, fill=YELLOW, anchor="mm")
+    d.text((ow / 2, 120), l2, font=mid, fill=(235, 240, 250), anchor="mm")
+    oc.alpha_composite(logo2, ((ow - lw2) // 2, 152))
+    return dict(card=card, outro=oc, name=cfg["name"])
+
+
+def draw_sponsor(img, sp, outro_lt=None):
+    if not sp: return
+    if outro_lt is None:
+        img.alpha_composite(sp["card"], ((W - sp["card"].width) // 2, 92))
+    else:
+        a = eout(outro_lt / 0.35); c = sp["outro"]
+        if a < 1:
+            c = c.copy(); c.putalpha(c.getchannel("A").point(lambda v: int(v * a)))
+        img.alpha_composite(c, ((W - c.width) // 2, int(150 - 30 * (1 - a))))
+
+
 # ------------------------------------------------------------------ captions
 def cap_groups(words):
     """2-3 word caption groups, breaking at punctuation; words = [(w, start, end, key)]."""
@@ -269,6 +316,7 @@ def render(spec, out, work, voice="am_adam", speed=1.1):
         s["dur"] = s["end"] - s["start"]; s["caps"] = cap_groups(s["words"])
     keys = [w[1] for s in scenes if not s.get("outro") for w in s["words"] if w[3]]
     parts = pe.make_particles(spec.get("particles", "dust"), random.Random(11))
+    sponsor = load_sponsor() if spec.get("sponsor", True) else None
     hook_text = spec.get("hook_text") or first["voice"]
     hook_n = len(hook_text.split())                        # the headline shows these words, so no caption for them
     hook_words = scenes[0]["words"][:hook_n] if [w[0] for w in scenes[0]["words"][:hook_n]] == hook_text.split() else []
@@ -316,7 +364,8 @@ def render(spec, out, work, voice="am_adam", speed=1.1):
         rgb = img.convert("RGB"); rgb = Image.blend(rgb, ImageChops.overlay(rgb, pe.GRAIN[i % 6]), 0.08); img = rgb.convert("RGBA")
         img.alpha_composite(pe.BAND)
         if idx == 0:
-            pe.hook_title(img, hook_text, first.get("hl", set()), lt, s["dur"])
+            pe.hook_title(img, hook_text, first.get("hl", set()), lt, s["dur"], y0=340 if sponsor else 250)
+        draw_sponsor(img, sponsor, lt if s.get("outro") else None)
         if s.get("outro"):
             o = dict(words=[(w, st) for w, st, _, _ in s["words"]], hl=s["hl"])
             pe.outro_text(img, o, gt, lt)
