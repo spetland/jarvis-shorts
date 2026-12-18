@@ -19,6 +19,16 @@ from premium_engine import W, H, FPS, SR, YELLOW, ease, eout
 
 TTS_DIR = os.environ.get("JARVIS_TTS_DIR", os.path.expanduser("~/.cache/jarvis/tts"))
 OUTRO = "Follow for a new fact every day!"
+OUTRO_SPEED = 0.92
+OUTRO_TARGET = "follow for a new fact every day"
+# Hand-tuned pronunciations: the default one drops "a" ("follow for new fact"). Verified with an offline
+# recognizer: C is word-perfect for am_adam and D for af_heart at speeds 0.85-1.0.
+OUTRO_PHONEMES = {
+    "C": "fˈɑːloʊ fˌɔːɹ ˌeɪ nˈuː fˈækt ˈɛvɹi dˈeɪ!",
+    "D": "fˈɑːloʊ fˌɔːɹ ɐ nˈuːː fˈækt ˈɛvɹi dˈeɪ!",
+    "E": "fˈɑːloʊ fˌɔːɹ ə nˈuː fˈækt, ˈɛvɹi dˈeɪ!",
+}
+OUTRO_ORDER = {"am_adam": ["C", "D", "E"], "af_heart": ["D", "E", "C"]}
 CAPF = ImageFont.truetype(pe.F_BOLD, 104)
 CAPF_BIG = ImageFont.truetype(pe.F_BOLD, 118)
 _kok = None
@@ -78,6 +88,45 @@ def speak(text, voice, speed):
             nxt = next((span[j][0] for j in range(i + 1, len(words)) if span[j][0] is not None), prev_end + 0.2)
             span[i] = [prev_end, max(prev_end + 0.05, nxt)]
     return a, sr, [tuple(x) for x in span]
+
+
+def hear(audio, sr):
+    """Offline speech recognition (PocketSphinx) used to check the outro is spoken word-perfect."""
+    try:
+        from pocketsphinx import Decoder
+    except ImportError:
+        return None
+    a = np.interp(np.linspace(0, len(audio) - 1, int(len(audio) * 16000 / sr)), np.arange(len(audio)), audio)
+    dec = Decoder(samprate=16000)
+    dec.start_utt(); dec.process_raw((np.clip(a, -1, 1) * 32767).astype(np.int16).tobytes(), full_utt=True); dec.end_utt()
+    h = dec.hyp(); return h.hypstr if h else ""
+
+
+def speak_outro(voice):
+    """'Follow for a new fact every day!' as its own clear take, verified by ear (recognizer).
+    Returns audio, sr, [(start, end)] for its 7 words."""
+    speak("hi", voice, 1.0) if _kok is None else None
+    order = OUTRO_ORDER.get(voice, ["C", "D", "E"])
+    best = None
+    for key in order:
+        a, sr, tim = _kok.create_timed(OUTRO_PHONEMES[key], voice=voice, speed=OUTRO_SPEED, lang="en-us", is_phonemes=True)
+        groups, cur = [], None
+        for t in tim:
+            if t.phoneme == " ":
+                if cur: groups.append(cur); cur = None
+            elif t.phoneme in ".,!?": continue
+            else: cur = [t.start, t.end] if cur is None else [cur[0], t.end]
+        if cur: groups.append(cur)
+        heard = hear(a, sr)
+        if best is None: best = (a, sr, groups, key, heard)
+        if heard == OUTRO_TARGET and len(groups) == 7:
+            return a, sr, [tuple(g) for g in groups]
+    a, sr, groups, key, heard = best
+    print(f"WARNING: outro check heard {heard!r} (wanted {OUTRO_TARGET!r}); using pronunciation {key}")
+    if len(groups) != 7:   # fall back to an even spread over the take
+        st, en = groups[0][0], groups[-1][1]; step = (en - st) / 7
+        groups = [(st + i * step, st + (i + 1) * step) for i in range(7)]
+    return a, sr, [tuple(g) for g in groups]
 
 
 def align(words, groups, total):
@@ -197,10 +246,15 @@ def render(spec, out, work, voice="am_adam", speed=1.1):
     scenes.append(dict(voice=OUTRO, hl={"FOLLOW", "NEW"}, bg=first["bg"], outro=True,
                        cam=tuple(reversed(first["cam"])) if "cam" in first else None, fx=[]))
     texts = [s["voice"] for s in scenes]
-    audio, sr, groups = speak(" ".join(texts), voice, speed)
+    # the facts are one continuous take; the outro is its own slower, clearly spoken take so that
+    # "Follow for a new fact every day!" is never rushed into "follow for a fact"
+    main, sr, t_main = speak(" ".join(texts[:-1]), voice, speed)
+    out_a, _, t_out = speak_outro(voice)
+    gap = np.zeros(int(0.28 * sr), dtype=np.float32)
+    off = (len(main) + len(gap)) / sr
+    audio = np.concatenate([main, gap, out_a])
     audio = np.interp(np.linspace(0, len(audio) - 1, int(len(audio) * SR / sr)), np.arange(len(audio)), audio)
-    words_all = " ".join(texts).split()
-    tim = align(words_all, groups, len(audio) / SR)
+    tim = list(t_main) + [(a0 + off, b0 + off) for a0, b0 in t_out]
     k = 0
     for s in scenes:
         ws = s["voice"].split(); hl = {h.upper() for h in s.get("hl", set())}
