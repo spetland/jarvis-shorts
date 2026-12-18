@@ -86,3 +86,4 @@ Do not add new effects without asking Landon.
 12. **Report** in 5 lines or fewer: the titles, post times, and anything that failed.
 
 ## Daily progress log
+- 2026-12-18 (pm run, 11:17 PM Dec 17): Windsor channel data through Dec 15 — Dec 15: 7,059 views, 2,906 engaged, +5 net subs. Running engaged total Dec 12-15: 17,263 / 3,000,000. Comments: 1 new in 48 h (abusive), 0 replies. Built 2026-12-18 pm half (pisa, causeway, moon, crow, seahorse).
