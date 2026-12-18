@@ -22,6 +22,14 @@ slow camera moves, film look, karaoke captions, and a full sound mix. The refere
 - **Watch-through matters.** Best videos are watched 70–95% through. Keep payoff scenes tight; the twist must arrive in the first 3 seconds.
 - **Avoid "inauthentic/mass-produced" signals** that can block monetization review: every video needs a genuinely different fact, real photos, varied music and camera moves, and titles that are not templated copies of each other.
 
+## Growth loop (every build run; added Dec 18 so Jarvis chases the goals every day, not just Sundays)
+Goal 1: 3,000,000 engaged Shorts views Dec 12 – Mar 12 (needs ~33K/day). Goal 2: as many subscribers as possible (10K by New Year's is the stretch target). Breakouts are the only realistic path, so:
+1. **Double down on winners (9:17 PM `am` run, before picking topics).** With Windsor (connector "youtube", last 3 days, per video: title, views, engaged_views, average_view_percentage, subscribers_gained), find any video with engaged views ≥ 2× the median of its day. For each winner (max 2), make ONE of tomorrow's 10 videos a fresh, different fact about the same subject (same animal/place/thing, new angle, new hook; never a repeat of the fact). Note "follow-up of <winner>" in topics_log.md.
+2. **Learn from losers.** If a topic category has 3+ videos in the bottom 20% over the last 7 days, skip that category for the next 3 days.
+3. **Talk to viewers (11:17 PM `pm` run).** With Windsor's youtube `reply_to_comment` action, reply to up to 10 recent genuine viewer comments from the last 48 hours on our videos: short, friendly, factual, answering the question in the description when they did. No links, no "subscribe" begging, no copy-paste replies, skip spam/rude comments. Replies bring viewers back and signal real engagement.
+4. **Track.** Append one line to the "Daily progress log" at the end of this file: date, yesterday's views, engaged views, net subscribers, running engaged-view total since Dec 12, and what you doubled down on.
+5. Never buy views/subs, never use bots, never comment on other channels: organic only.
+
 ## Video engine (since Dec 18)
 
 **FINAL TEMPLATE (Landon approved, Dec 18): every video follows `examples/final_template.py` (the owl video).**
@@ -76,3 +84,5 @@ Do not add new effects without asking Landon.
 10. Confirm each Buffer post came back with no `error`. If one failed, retry once; if it fails again, report it.
 11. Pull `main` (rebase), then append this batch's topics (date, title, sources) to `topics_log.md`; commit `days/`, `photos/*/credits.json` and `topics_log.md`; push to `main` (if that push is refused, push to the current session branch and say so in the report).
 12. **Report** in 5 lines or fewer: the titles, post times, and anything that failed.
+
+## Daily progress log
