@@ -15,6 +15,13 @@ Owner: Landon. **Every video uses the PREMIUM style** (`premium_engine.py`): rea
 slow camera moves, film look, karaoke captions, and a full sound mix. The reference video is `examples/premium_example.py`
 (the snow Short Landon approved). Match its quality and structure every day.
 
+## Goals and what the data says (from YouTube Analytics, Dec 12–15)
+- **Goals:** 3,000,000 qualified Shorts views between Dec 12 and Mar 12 (YouTube Partner Program), and as many subscribers as possible (stretch: 10K). Every view must be organic: never buy views/subs, never use view bots, sub4sub or misleading titles — that would disqualify the channel from monetization.
+- **~10 uploads a day is the ceiling.** YouTube tested about the first 10 Shorts each day; uploads 11+ got 1–40 views. Never exceed 10 per day.
+- **Animals win.** Animal facts with a surprise twist brought the most subscribers (otter fur, owl eyes, polar bear skin, moose antlers, pronghorn). Make **at least 4 of every 10 videos animal facts**; fill the rest with space, Earth/geography, food/plants and history, never two of the same category in a row.
+- **Watch-through matters.** Best videos are watched 70–95% through. Keep payoff scenes tight; the twist must arrive in the first 3 seconds.
+- **Avoid "inauthentic/mass-produced" signals** that can block monetization review: every video needs a genuinely different fact, real photos, varied music and camera moves, and titles that are not templated copies of each other.
+
 ## Fixed settings
 - Buffer organization: `6b1756741eabb2b1feb38ad8` ("My organization")
 - Buffer channel (YouTube, RelateRipples): `6b1756905ead0a865d4fddef`
