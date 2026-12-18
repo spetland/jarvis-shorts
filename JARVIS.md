@@ -23,6 +23,13 @@ slow camera moves, film look, karaoke captions, and a full sound mix. The refere
 - **Avoid "inauthentic/mass-produced" signals** that can block monetization review: every video needs a genuinely different fact, real photos, varied music and camera moves, and titles that are not templated copies of each other.
 
 ## Video engine (since Dec 18)
+
+**FINAL TEMPLATE (Landon approved, Dec 18): every video follows `examples/final_template.py` (the owl video).**
+Calm style only: no zooms, punch-ins, bouncing or popping captions, white flashes, whooshes or tick sounds
+(Landon: "it's overstimulating"). Allowed motion: slow camera drift on each photo and a gentle 0.35 s crossfade
+between scenes. Keep: 3–4 scenes, word-synced captions (keywords yellow), hook headline, "Presented by
+Northbound Sites" bar, quiet music bed, sponsor end card, outro "Follow for a new fact every day!". 17–20 s.
+Do not add new effects without asking Landon.
 - Every video is rendered by **`engine_v2.py`** (make_day.py uses it for `style="premium"`). It records all the fact lines as ONE continuous voice take with exact per-word timings (captions land on the spoken word), cuts scenes on the first spoken word of each line with a quick zoom-blur (no whoosh sound), punches in on `hl` key words, and plays a quiet background music bed.
 - The outro "Follow for a new fact every day!" is added automatically as its own clear take and checked by an offline speech recognizer; if a render prints `WARNING: outro check`, re-render that video.
 - **Sponsor:** every video shows "PRESENTED BY Northbound Sites" (logo card) at the top for the whole video, and the end scene shows "LINK IN BIO — to learn more about Northbound Sites". Configured in `brand/sponsor.json` (set `enabled` to false to turn it off). Add one line to every description: "Presented by Northbound Sites".

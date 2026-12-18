@@ -1,5 +1,6 @@
 """Jarvis engine v2: one continuous voice take with exact word timings, word-synced captions,
-whip-zoom cuts on the spoken word, keyword punch-ins and a beat-driven soundtrack.
+calm style (the final template since Dec 18): no zooms, punches, bounces, flashes or whooshes;
+just slow camera drift on each photo, gentle 0.35 s crossfades and a quiet music bed.
 
 Spec format (same as premium_engine, plus a few extras):
     SPEC = dict(
@@ -206,9 +207,9 @@ def draw_caption(img, grp, t):
         active = s - 0.04 <= t
         speaking = s - 0.04 <= t <= e + 0.05
         col = YELLOW if (key and active) else (255, 255, 255, 255 if active else 110)
-        pop = 1.0 + (0.09 * (1 - eout((t - s) / 0.16)) if active and t - s < 0.16 else 0)
+        pop = 1.0                                          # calm: no size pop
         txt = w.upper()
-        y = 150 - (10 if speaking else 0)
+        y = 150                                            # calm: no bounce
         if pop > 1.001:   # draw the speaking word slightly larger, centred on its slot
             big = ImageFont.truetype(pe.F_BOLD, int(f.size * pop))
             bw = d.textlength(txt, font=big); xx = x + (ww - bw) / 2; yy = y - (big.size - f.size) * 0.55
@@ -274,7 +275,7 @@ def mix(voice, dur, cuts, keys, idx, path, drop_at):
     ts = np.arange(int(0.9 * SR)) / SR                      # cinematic hit on frame 0
     hit = np.sin(2 * np.pi * 42 * ts) * np.exp(-ts * 4) * 0.35
     sfx[:len(hit)] += hit[:n]
-    for k in keys:                                          # soft tick under key words
+    for k in []:                                            # (no tick sounds: keep it calm)
         p0 = int(k * SR); tp = np.arange(int(0.12 * SR)) / SR
         tick = np.sin(2 * np.pi * 1800 * tp) * np.exp(-tp * 45) * 0.06
         sfx[p0:p0 + len(tick)] += tick[: max(0, n - p0)]
@@ -332,33 +333,13 @@ def render(spec, out, work, voice="am_adam", speed=1.1):
             img = pe.anim_bg(s["bg"], gt)
         return img
 
-    def punch(img, gt):
-        z = 1.0
-        for kt in keys:
-            d = gt - kt
-            if 0 <= d < 0.45: z = max(z, 1 + 0.06 * math.exp(-d * 9) * min(1, d / 0.05))
-        if z > 1.001:
-            cw, ch = int(W / z), int(H / z)
-            img = img.crop(((W - cw) // 2, (H - ch) // 2, (W - cw) // 2 + cw, (H - ch) // 2 + ch)).resize((W, H), Image.BILINEAR)
-        return img
-
     def frame(i):
         gt = i / FPS
         idx = max(j for j, s in enumerate(scenes) if gt >= s["start"]); s = scenes[idx]; lt = gt - s["start"]
         img = bg(s, lt, gt)
-        if idx > 0 and lt < 0.22:                          # whip-zoom cut: incoming blurs in, outgoing zooms out
-            p = eout(lt / 0.22)
+        if idx > 0 and lt < 0.35:                          # gentle crossfade between scenes
             prev = bg(scenes[idx - 1], scenes[idx - 1]["dur"] + lt, gt)
-            z = 1.0 + 0.25 * p; cw, ch = int(W / z), int(H / z)
-            prev = prev.crop(((W - cw) // 2, (H - ch) // 2, (W - cw) // 2 + cw, (H - ch) // 2 + ch)).resize((W, H), Image.BILINEAR)
-            prev = prev.filter(ImageFilter.GaussianBlur(float(14 * p)))
-            inc = img.filter(ImageFilter.GaussianBlur(float(16 * (1 - p))))
-            z2 = 1.18 - 0.18 * p; cw, ch = int(W / z2), int(H / z2)
-            inc = inc.crop(((W - cw) // 2, (H - ch) // 2, (W - cw) // 2 + cw, (H - ch) // 2 + ch)).resize((W, H), Image.BILINEAR)
-            img = Image.blend(prev, inc, min(1, p * 1.6))
-            fl = max(0.0, 1 - abs(lt - 0.07) / 0.07) * 0.25
-            if fl > 0: img = Image.blend(img, Image.new("RGBA", (W, H), (255, 255, 255, 255)), fl)
-        img = punch(img, gt)
+            img = Image.blend(prev, img, ease(lt / 0.35))
         pe.draw_particles(img, parts, gt, 0.45 if s["bg"] in photos else 0.3)
         img.alpha_composite(pe.VIGNETTE)
         rgb = img.convert("RGB"); rgb = Image.blend(rgb, ImageChops.overlay(rgb, pe.GRAIN[i % 6]), 0.08); img = rgb.convert("RGBA")
@@ -375,9 +356,6 @@ def render(spec, out, work, voice="am_adam", speed=1.1):
                 if gt >= g[0][1] - 0.08: grp = g
             if grp and not (idx == 0 and grp[-1] in hook_words):
                 draw_caption(img, grp, gt)
-        if gt < 0.25:                                       # punch-in on the very first frames
-            z = 1.1 - 0.1 * eout(gt / 0.25); cw, ch = int(W / z), int(H / z)
-            img = img.crop(((W - cw) // 2, (H - ch) // 2, (W - cw) // 2 + cw, (H - ch) // 2 + ch)).resize((W, H), Image.BILINEAR)
         return img.convert("RGB")
 
     drop_at = scenes[1]["start"] if len(scenes) > 2 else 0.0

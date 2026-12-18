@@ -257,7 +257,7 @@ def hook_title(img, text, hl, lt, dur, y0=250):
             x += ww + sp
         y += lh
     sh = sh.filter(ImageFilter.GaussianBlur(10)); sh.alpha_composite(lay)
-    sc = 1.07 - 0.07 * eout(lt / 0.18)                      # quick "pop" in (stays inside the frame)
+    sc = 1.0                                               # calm: no pop-in
     if sc > 1.001: sh = sh.resize((int(W * sc), int(700 * sc)), Image.LANCZOS)
     if a < 1: sh.putalpha(sh.getchannel("A").point(lambda v: int(v * a)))
     img.alpha_composite(sh, (int((W - sh.width) / 2), int(y0 - (sh.height - 700) / 2)))
