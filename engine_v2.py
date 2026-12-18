@@ -133,7 +133,7 @@ PROG = [[(110.0, [220.0, 261.63, 329.63]), (87.31, [174.61, 220.0, 261.63]), (13
         [(73.42, [146.83, 174.61, 220.0]), (58.27, [116.54, 146.83, 174.61]), (65.41, [130.81, 164.81, 196.0]), (55.0, [110.0, 138.59, 164.81])]]
 
 
-def beat_track(dur, idx, bpm=100, drop_at=0.0):
+def beat_track(dur, idx, bpm=100, drop_at=0.0, drums=True):
     n = int(dur * SR); m = np.zeros(n); beat = 60 / bpm; rng = np.random.default_rng(4)
     def put(sig, t0, g=1.0):
         p0 = int(t0 * SR)
@@ -146,7 +146,7 @@ def beat_track(dur, idx, bpm=100, drop_at=0.0):
     prog = PROG[idx % 4]; bar = beat * 4; t = 0.0; b = 0
     while t < dur:
         root, chord = prog[b % 4]
-        full = t >= drop_at
+        full = drums and t >= drop_at
         for q in range(4):
             tb = t + q * beat
             if full and q in (0, 2): put(kick, tb, 0.9)
@@ -170,23 +170,19 @@ def beat_track(dur, idx, bpm=100, drop_at=0.0):
 def mix(voice, dur, cuts, keys, idx, path, drop_at):
     n = int(dur * SR); v = np.zeros(n)
     vv = voice[:n]; v[:len(vv)] = vv; v = v / (np.abs(v).max() + 1e-9) * 0.92
-    music = beat_track(dur, idx, drop_at=drop_at); music = music / (np.abs(music).max() + 1e-9)
+    music = beat_track(dur, idx, drop_at=drop_at, drums=False); music = music / (np.abs(music).max() + 1e-9)
     env = np.convolve(np.abs(v), np.ones(int(0.2 * SR)) / (0.2 * SR), "same")
     duck = 1 - 0.62 * np.clip(env / 0.04, 0, 1)
     sfx = np.zeros(n); rng = np.random.default_rng(7)
-    for c in cuts:                                         # whoosh into each cut
-        p0 = max(0, int((c - 0.22) * SR)); ln = min(int(0.34 * SR), n - p0)
-        if ln <= 0: continue
-        nz = np.convolve(rng.normal(0, 1, ln), np.ones(8) / 8, "same"); sw = np.sin(np.pi * np.arange(ln) / ln) ** 2
-        sfx[p0:p0 + ln] += nz * sw * 0.20
+    # (no whoosh on cuts: Landon prefers clean cuts)
     ts = np.arange(int(0.9 * SR)) / SR                      # cinematic hit on frame 0
-    hit = np.sin(2 * np.pi * 42 * ts) * np.exp(-ts * 4) * 0.7 + rng.normal(0, 1, len(ts)) * np.exp(-ts * 18) * 0.15
+    hit = np.sin(2 * np.pi * 42 * ts) * np.exp(-ts * 4) * 0.35
     sfx[:len(hit)] += hit[:n]
     for k in keys:                                          # soft tick under key words
         p0 = int(k * SR); tp = np.arange(int(0.12 * SR)) / SR
         tick = np.sin(2 * np.pi * 1800 * tp) * np.exp(-tp * 45) * 0.06
         sfx[p0:p0 + len(tick)] += tick[: max(0, n - p0)]
-    out = v + music * 0.26 * duck + sfx
+    out = v + music * 0.11 * duck + sfx                     # quiet bed under the voice
     out *= np.minimum(1, (n - np.arange(n)) / (0.5 * SR)); out = np.tanh(out * 1.15) / np.tanh(1.15) * 0.93
     with wave.open(path, "wb") as wf:
         wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(SR); wf.writeframes((out * 32767).astype(np.int16).tobytes())
