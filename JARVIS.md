@@ -87,6 +87,7 @@ Do not add new effects without asking Landon.
 
 ## Daily progress log
 - 2026-12-18 (pm run, 11:17 PM Dec 17): Windsor channel data through Dec 15 — Dec 15: 7,059 views, 2,906 engaged, +5 net subs. Running engaged total Dec 12-15: 17,263 / 3,000,000. Comments: 1 new in 48 h (abusive), 0 replies. Built 2026-12-18 pm half (pisa, causeway, moon, crow, seahorse).
+- 2026-12-19 (am run, 9:17 PM Dec 18): Windsor data through Dec 16 — Dec 16: 5,894 views, 2,404 engaged, +10 net subs. Running engaged total Dec 12-16: 19,667 / 3,000,000. Dec 16 winners (≥2× median): "The Sun Is Actually White" (689 engaged, +7 subs) and "Camel Humps Don't Hold Water" (218 engaged, 101% avg viewed) → doubled down with corona (Sun) and camel-eyelids follow-ups. Losers: Earth/geography/weather and food each had 3+ in the bottom 20% (Earth's core, Sahara, Mt Washington winds, Dead Sea, hailstone; apples, pineapple, cinnamon) — skipping both through Dec 21 (note: most were late uploads on 16-video days). Built 2026-12-19 am half (bear, corona, camel, bigben, chickadee).
 
 ## ChatGPT production handoff (PAUSED until Landon picks it back up; do NOT use yet)
 Planned flow when live: night run writes "YYYY-MM-DD Daily Briefs.txt" (tools/make_briefs.py DATE) to Daily Briefs; ChatGPT makes MP4s by 7:00 AM; ~7:30 AM Jarvis checks each MP4 and swaps it into that slot's Buffer post, keeping Jarvis's own video for any missing/failed one.
