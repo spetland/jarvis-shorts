@@ -30,6 +30,7 @@ Goal 1: 3,000,000 engaged Shorts views Dec 12 – Mar 12 (needs ~33K/day). Goal 
 3. **Talk to viewers (11:17 PM `pm` run).** With Windsor's youtube `reply_to_comment` action, reply to up to 10 recent genuine viewer comments from the last 48 hours on our videos: short, friendly, factual, answering the question in the description when they did. No links, no "subscribe" begging, no copy-paste replies, skip spam/rude comments. Replies bring viewers back and signal real engagement.
 4. **Track.** Append one line to the "Daily progress log" at the end of this file: date, yesterday's views, engaged views, net subscribers, running engaged-view total since Dec 12, and what you doubled down on.
 5. Never buy views/subs, never use bots, never comment on other channels: organic only.
+6. **Windsor quota (added Dec 20).** Windsor's daily YouTube API quota ran out on Dec 20 (resets midnight Pacific = 2 AM Central). Spend it carefully: Buffer `list_posts` includeMetrics is the PRIMARY source for per-video views and winners (it costs no Windsor quota). Use Windsor at most once per run, one combined query, only for channel daily engaged views/subscribers. If a Windsor call says the quota is used up, do NOT retry: finish the run with Buffer data, skip comment replies that run, and note "Windsor quota out" in the progress log.
 
 ## Video engine (since Dec 18)
 
@@ -107,4 +108,4 @@ Review before posting any ChatGPT MP4: 1080x1920, 17-20 s, narration matches the
   - Bottom 20% (Great Wall, penguin dads, Eiffel, Sahara, Earth's core, Dead Sea, Mt Washington winds, butterflies, foxes, moonquakes, hippo, blue whale tongue): mostly uploads 11+ on 16-18-video days (Dec 14-16) — confirms the 10/day cap; Earth/geography over-represented (already skipped through Dec 21).
   - Change 1: animals raised from 6/10 to at least 7/10 (animals averaged 571 vs 306 Buffer views on Dec 19, 206 vs 130 on Dec 18).
   - Change 2: added a Christmas/winter tie-in of 1-2 videos/day through Dec 25 (reindeer 673 views, Douglas-fir 530 engaged, mistletoe 394 engaged, all above day medians).
-
+- 2026-12-20 (manual check, 10:27 PM): Buffer views by batch: Dec 17 3,479 (3 days old), Dec 18 1,604 (2 days, the dip), Dec 19 4,119 (1 day, best day-1 batch since Dec 15: black bears 844, reindeer 673, Big Ben 550). Not a fast fall; Dec 20 weekly review changes (7/10 animals, Christmas tie-ins) stay. Windsor quota out tonight: added rule 6 above.
