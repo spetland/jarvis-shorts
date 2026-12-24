@@ -2,3 +2,5 @@ out/
 __pycache__/
 photos/*/*.jpg
 voice_samples/
+clips/*/*.mp4
+clips/*/*.jpg

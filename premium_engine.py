@@ -236,11 +236,11 @@ def wrap_words(d, words, font, maxw):
     if cur: lines.append(cur)
     return lines
 
-def hook_title(img, text, hl, lt, dur, y0=250):
+def hook_title(img, text, hl, lt, dur, y0=250, shade=True):
     """The hook, big and bold at the top from the very first frame (so nobody sees an empty screen)."""
     a = 1 - ease((lt - (dur - 0.3)) / 0.3)
     if a <= 0: return
-    img.alpha_composite(TOPSHADE.copy() if a >= 1 else Image.fromarray((np.array(TOPSHADE) * [1, 1, 1, a]).astype(np.uint8)), (0, 0))
+    if shade: img.alpha_composite(TOPSHADE.copy() if a >= 1 else Image.fromarray((np.array(TOPSHADE) * [1, 1, 1, a]).astype(np.uint8)), (0, 0))
     lay = Image.new("RGBA", (W, 700), (0, 0, 0, 0)); sh = Image.new("RGBA", (W, 700), (0, 0, 0, 0))
     d, sd = ImageDraw.Draw(lay), ImageDraw.Draw(sh)
     for size in (112, 98, 86, 76):                          # shrink rather than drop words: never cut the hook off
