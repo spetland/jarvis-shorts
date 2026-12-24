@@ -23,7 +23,7 @@ Buffer allows 3 posts a day, so make **3 excellent videos a day, all animals**, 
 4. **Sponsor logo** sits lower (engine: y=300) for the whole video and reads LINK IN BIO on the question. Frame clips so heads sit below it (from about 24% down): move `cam`, or add `drop=0.05-0.15` to the scene.
 5. Finished example to match: `examples/cheetah_new_format.mp4`. Spec format: `examples/clip_template.py` and `days/2026-12-24-am.py`. Total 45-55 words including the question, 16-19 s. Calm rules still apply: no zooms, punches, flashes or whooshes.
 6. **No follow-up videos.** Dec 18-23: all 8 follow-ups checked got fewer views than their originals (bear 930 -> 52, seahorse 898 -> 76). Ignore Growth loop step 1; instead note which KIND of animal and claim won (well-known big animals: snow leopard, tiger, bear, beaver, bulls).
-7. Voices: alternate am_adam and af_heart until Landon picks a new voice service.
+7. Voice: am_adam for every video (Landon, Dec 23: keep Adam; no ElevenLabs for now).
 8. Monetization facts (YouTube Help, Dec 2026): 500 subs + 3M Shorts views/90 days = fan funding only; ad money = 1,000 subs + 10M Shorts views/90 days (20M for new applicants from Feb 1, 2027) or 4,000 watch hours.
 9. Commit `clips/*/credits.json` with the day file.
 
