@@ -28,7 +28,7 @@ def get(run, name, vid):
         if r.stdout.strip() == "200" and os.path.getsize(raw) > 100_000: break
         time.sleep(8 * (k + 1))
     else: sys.exit(f"download failed for {vid}: HTTP {r.stdout}")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-t", "25", "-i", raw, "-an", "-vf", "scale=-2:1920,fps=30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", out], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-t", "16", "-i", raw, "-an", "-vf", "scale=-2:1920,fps=30", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "17", "-pix_fmt", "yuv420p", out], check=True)
     os.remove(raw)
     cf = f"{d}/credits.json"; c = json.load(open(cf)) if os.path.exists(cf) else {}
     c[name] = dict(source="Pexels", id=str(vid), page=f"https://www.pexels.com/video/{vid}/", license="Pexels License")

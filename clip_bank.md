@@ -9,3 +9,4 @@ Not checked yet:
 - octopus: 31496835 (camouflage), 1312397, 15623348 (swimming), 34139293, 33896775, 34494115, 38763766, 39027961
 - black bear: 855113, 27791476, 39169726 (climbing), 855114, 27644073 (woods), 855582 (sleepy), 38866051, 37802043 (from the air)
 - beaver (many are nutrias, look at the tail): 15687208 (swimming), 15689507 (eating grass), 28986232, 12941382, 6997997 (eating, slow motion), 40581234 (chewing a branch), 38605732 (dam)
+Checked Dec 25: zebra 5146600 (faces, best), 5146629, 7421701 (running), 5146631 | hyena 36514473 (spotted, close), 15750162 (spotted, face), 2895786 (STRIPED hyena) | hippo 29211766 (mouth wide open), 35472256 (walking into water) | rhino 29134539 (mother and calf), 16912920 | black panther 30835585 (standing), 37156662 (black AND spotted jaguar together) | NOT a hyena: 26575849 is an African wild dog

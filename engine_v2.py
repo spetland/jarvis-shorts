@@ -15,7 +15,9 @@ Since Dec 24 (Landon): real video clips, instant hook, question ending.
                 hook_text="Cheetahs can't roar. They chirp.",
                 scenes=[dict(voice="Cheetahs can't roar. They chirp.", bg="c1", at=1.5, cam=(cx,cy,w)), ...])
 A clip scene starts at second `at` of the clip; `cam` is one fixed crop (the animal does the moving).
-`drop=0.12` lowers the picture by 12% (top filled from the background) so a head clears the sponsor logo.
+`drop` (max 0.08) lowers the picture a little; never use it if the animal touches the top edge.
+`then=[dict(bg=, at=, cam=)]` in a scene adds plain cuts to other clips; `sounds=[(wav, scene_index, offset_s, gain)]` adds
+real animal sounds; `sponsor_pos="left"|"center"|"right"` keeps the card off the animal's face.
 When scene 1's voice IS the hook_text, the headline sits in the caption area so the animal's face stays clear.
 The last scene is the `question` (spoken and shown big) with "Follow for a new fact every day!" as a small line;
 the video stops right after the question so it loops.
@@ -161,35 +163,42 @@ def load_sponsor(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), "
     root = os.path.dirname(os.path.dirname(path))
     logo = Image.open(os.path.join(root, cfg["logo"])).convert("RGBA")
     # "Presented by" card, shown at the top for the whole video
-    lw = 500; logo_s = logo.resize((lw, int(logo.height * lw / logo.width)), Image.LANCZOS)
-    small = ImageFont.truetype(pe.F_SEMI, 26)
-    cw, ch = lw + 40, logo_s.height + 52
+    lw = 340; logo_s = logo.resize((lw, int(logo.height * lw / logo.width)), Image.LANCZOS)
+    small = ImageFont.truetype(pe.F_SEMI, 21)
+    cw, ch = lw + 32, logo_s.height + 42
     card = Image.new("RGBA", (cw, ch), (0, 0, 0, 0)); d = ImageDraw.Draw(card)
-    d.rounded_rectangle([0, 0, cw - 1, ch - 1], 26, fill=NAVY + (238,), outline=(140, 200, 245, 200), width=3)
-    card.alpha_composite(logo_s, (20, 42)); endcard = card.copy()
-    d.text((cw / 2, 26), "PRESENTED BY", font=small, fill=(200, 215, 235), anchor="mm")
-    ImageDraw.Draw(endcard).text((cw / 2, 26), "LINK IN BIO", font=small, fill=YELLOW, anchor="mm")
+    d.rounded_rectangle([0, 0, cw - 1, ch - 1], 20, fill=NAVY + (238,), outline=(140, 200, 245, 200), width=3)
+    card.alpha_composite(logo_s, (16, 34)); endcard = card.copy()
+    d.text((cw / 2, 20), "PRESENTED BY", font=small, fill=(200, 215, 235), anchor="mm")
+    ImageDraw.Draw(endcard).text((cw / 2, 20), "LINK IN BIO", font=small, fill=YELLOW, anchor="mm")
     return dict(card=card, end=endcard, name=cfg["name"])
 
 
 SPONSOR_Y = 300                                             # clear of the phone's status bar and the Shorts buttons
 
 
-def draw_sponsor(img, sp, ending=False):
+def draw_sponsor(img, sp, ending=False, pos="center"):
     if not sp: return
     c = sp["end"] if ending else sp["card"]
-    img.alpha_composite(c, ((W - c.width) // 2, SPONSOR_Y))
+    x = {"left": 60, "center": (W - c.width) // 2, "right": W - c.width - 60}[pos]
+    img.alpha_composite(c, (x, SPONSOR_Y))
 
 
 # ------------------------------------------------------------------ real video clips
 class Clip:
     """Plays a stock clip from second `at`, cropped to 9:16 around (cx, cy); frames are read in order."""
     def __init__(self, path, at=0.0, cam=(0.5, 0.5, 1.0), drop=0.0):
+        if drop > 0.08: print(f"WARNING: drop {drop} on {path} is too big, using 0.08"); drop = 0.08
         self.drop = int(drop * H)
         cx, cy, w = cam
         vf = (f"scale=-2:1920,crop=w='trunc(min(iw,ih*9/16)*{w}/2)*2':h='trunc(min(iw,ih*9/16)*{w}*16/9/2)*2'"
               f":x='max(0,min(iw-ow,iw*{cx}-ow/2))':y='max(0,min(ih-oh,ih*{cy}-oh/2))',"
-              f"scale={W}:{H}:flags=bicubic,setsar=1,fps={FPS},eq=contrast=1.05:saturation=1.08")
+              f"scale={W}:{H}:flags=bicubic,setsar=1,fps={FPS},eq=contrast=1.04:saturation=1.08")
+        px = subprocess.run(["ffmpeg", "-loglevel", "fatal", "-ss", f"{at + 0.5}", "-i", path, "-frames:v", "1", "-vf", vf + ",scale=54:96,format=gray", "-f", "rawvideo", "-"], capture_output=True).stdout
+        mean = float(np.frombuffer(px, np.uint8).mean()) if px else 110.0
+        if mean < 100:                                      # lift dark clips so they stop the thumb on a phone
+            vf += f",eq=gamma={min(1.55, np.log(mean / 255) / np.log(108 / 255)):.2f}"
+        if w < 0.5: print(f"WARNING: {path} is enlarged a lot (cam width {w}); it may look soft")
         self.p = subprocess.Popen(["ffmpeg", "-loglevel", "fatal", "-ss", f"{at}", "-i", path, "-an", "-vf", vf,
                                    "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
         self.i, self.img, self.path, self.held = -1, None, path, 0
@@ -204,7 +213,8 @@ class Clip:
                 self.held += 1; continue
             self.img = Image.frombytes("RGB", (W, H), b)
             if self.drop:                                   # lower the picture so the head clears the sponsor logo
-                n = self.drop; top = self.img.crop((0, 0, W, n)).transpose(Image.FLIP_TOP_BOTTOM).filter(ImageFilter.GaussianBlur(14))
+                n = self.drop                                # fill from the top edge itself, never mirrored
+                top = self.img.crop((0, 0, W, 6)).resize((W, n), Image.BILINEAR).filter(ImageFilter.GaussianBlur(18))
                 im = Image.new("RGB", (W, H)); im.paste(self.img, (0, n)); im.paste(top, (0, 0))
                 soft = im.crop((0, n - 30, W, n + 30)).filter(ImageFilter.GaussianBlur(8)); m = Image.fromarray(np.repeat((255 * np.hanning(60)).astype(np.uint8)[:, None], W, 1), "L")
                 im.paste(soft, (0, n - 30), m); self.img = im
@@ -215,6 +225,8 @@ class Clip:
 
 
 # ------------------------------------------------------------------ question ending
+VIG_SOFT = pe.VIGNETTE.copy(); VIG_SOFT.putalpha(VIG_SOFT.getchannel("A").point(lambda v: int(v * 0.4)))
+CTA = "Subscribe for a new fact every day!"                  # matches the button YouTube shows
 FOLLOWF = ImageFont.truetype(pe.F_SEMI, 46)
 
 
@@ -241,10 +253,10 @@ def draw_question(img, words, t, lt):
     d.rounded_rectangle([W / 2 - 290, y, W / 2 + 290, y + 104], 52, fill=(255, 212, 0, 245))
     d.text((W / 2, y + 52), "COMMENT BELOW", font=ImageFont.truetype(pe.F_BOLD, 56), fill=(12, 18, 32), anchor="mm")
     for dd, off in ((sd, 4), (d, 0)):
-        dd.text((W / 2, y + 156 + off), OUTRO, font=FOLLOWF, fill=(255, 255, 255, 255) if dd is d else (0, 0, 0, 235), stroke_width=4, stroke_fill=(8, 12, 24, 255), anchor="mm")
+        dd.text((W / 2, y + 156 + off), CTA, font=FOLLOWF, fill=(255, 255, 255, 255) if dd is d else (0, 0, 0, 235), stroke_width=4, stroke_fill=(8, 12, 24, 255), anchor="mm")
     sh = sh.filter(ImageFilter.GaussianBlur(11)); sh.alpha_composite(lay)
     if a < 1: sh.putalpha(sh.getchannel("A").point(lambda v: int(v * a)))
-    img.alpha_composite(sh, (0, 850))
+    img.alpha_composite(sh, (0, 890))
 
 
 # ------------------------------------------------------------------ captions
@@ -330,7 +342,7 @@ def beat_track(dur, idx, bpm=100, drop_at=0.0, drums=True):
     return m
 
 
-def mix(voice, dur, cuts, keys, idx, path, drop_at):
+def mix(voice, dur, cuts, keys, idx, path, drop_at, sounds=()):
     n = int(dur * SR); v = np.zeros(n)
     vv = voice[:n]; v[:len(vv)] = vv; v = v / (np.abs(v).max() + 1e-9) * 0.92
     music = beat_track(dur, idx, drop_at=drop_at, drums=False); music = music / (np.abs(music).max() + 1e-9)
@@ -345,7 +357,12 @@ def mix(voice, dur, cuts, keys, idx, path, drop_at):
         p0 = int(k * SR); tp = np.arange(int(0.12 * SR)) / SR
         tick = np.sin(2 * np.pi * 1800 * tp) * np.exp(-tp * 45) * 0.06
         sfx[p0:p0 + len(tick)] += tick[: max(0, n - p0)]
-    out = v + music * 0.11 * duck + sfx                     # quiet bed under the voice
+    for f, t0, g in sounds:                                 # real animal sounds: (wav path, second, gain)
+        x, r0 = sf.read(f); x = x.mean(1) if x.ndim > 1 else x
+        x = np.interp(np.linspace(0, len(x) - 1, int(len(x) * SR / r0)), np.arange(len(x)), x); x = x / (np.abs(x).max() + 1e-9) * g
+        ed = min(len(x) // 2, int(0.08 * SR)); x[:ed] *= np.linspace(0, 1, ed); x[-ed:] *= np.linspace(1, 0, ed)
+        p0 = int(t0 * SR); x = x[:max(0, n - p0)]; sfx[p0:p0 + len(x)] += x
+    out = v + music * 0.2 * duck + sfx                     # quiet bed under the voice
     out *= np.minimum(1, (n - np.arange(n)) / (0.12 * SR)); out = np.tanh(out * 1.15) / np.tanh(1.15) * 0.93
     with wave.open(path, "wb") as wf:
         wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(SR); wf.writeframes((out * 32767).astype(np.int16).tobytes())
@@ -377,7 +394,8 @@ def render(spec, out, work, voice="bm_george", speed=1.1):
         s.setdefault("fx", [])
     for i, s in enumerate(scenes):
         s["start"] = 0.0 if i == 0 else float(max(scenes[i - 1]["start"] + 0.6, s["words"][0][1] - 0.06))
-    dur = scenes[-1]["words"][-1][2] + 0.45                   # stop right after the question so it loops
+    dur = max(scenes[-1]["words"][-1][2] + 0.7, scenes[-1]["start"] + 2.8)   # time to read the question, then loop
+    nw = sum(len(s["voice"].split()) for s in scenes); print(f"{nw} words, {dur:.1f}s")
     if dur < pe.MIN_DUR: print(f"WARNING: only {dur:.1f}s, add words (minimum {pe.MIN_DUR})"); dur = pe.MIN_DUR
     for i, s in enumerate(scenes):
         s["end"] = scenes[i + 1]["start"] if i + 1 < len(scenes) else dur
@@ -390,6 +408,10 @@ def render(spec, out, work, voice="bm_george", speed=1.1):
             if at is None:                                    # the ending carries on where the last scene stopped
                 prev = scenes[scenes.index(s) - 1]; at = prev.get("at", 0) + prev["dur"] if s.get("ending") and prev["bg"] == s["bg"] else 0
             s["at"] = at; s["clip"] = Clip(clips[s["bg"]], at, s["cam"], s.get("drop", 0.0))
+            more = s.get("then", []); s["shots"] = [(0.0, s["clip"])]   # then=[dict(bg=, at=, cam=)]: plain cuts inside the scene
+            for k3, m2 in enumerate(more, 1):
+                s["shots"].append((s["dur"] * k3 / (len(more) + 1), Clip(clips[m2["bg"]], m2.get("at", 0), m2.get("cam", (0.5, 0.5, 1.0)), m2.get("drop", 0.0))))
+            if s["dur"] / (len(more) + 1) > 3.8 and not s.get("ending"): print(f"WARNING: {s['dur']:.1f}s on one shot ({s['bg']}): add then=[...]")
     parts = pe.make_particles(spec.get("particles", "dust"), random.Random(11))
     sponsor = load_sponsor() if spec.get("sponsor", True) else None
     hook_text = spec.get("hook_text") or first["voice"]
@@ -399,7 +421,9 @@ def render(spec, out, work, voice="bm_george", speed=1.1):
     n = int(dur * FPS)
 
     def bg(s, lt, gt):
-        if "clip" in s: return s["clip"].frame(lt)
+        if "clip" in s:
+            t0, c0 = [x for x in s["shots"] if lt >= x[0]][-1]
+            return c0.frame(lt - t0)
         u = min(1.0, max(0.0, lt / s["dur"]))
         if s["bg"] in photos:
             ph = photos[s["bg"]]; cam = s.get("cam") or ((0.5, 0.5, 1.0), (0.5, 0.5, 0.85))
@@ -418,12 +442,12 @@ def render(spec, out, work, voice="bm_george", speed=1.1):
             prev = bg(scenes[idx - 1], scenes[idx - 1]["dur"] + lt, gt)
             img = Image.blend(prev, img, ease(lt / 0.35))
         pe.draw_particles(img, parts, gt, 0.0 if "clip" in s else 0.45 if s["bg"] in photos else 0.3)
-        img.alpha_composite(pe.VIGNETTE)
+        img.alpha_composite(pe.VIGNETTE if "clip" not in s else VIG_SOFT)
         rgb = img.convert("RGB"); rgb = Image.blend(rgb, ImageChops.overlay(rgb, pe.GRAIN[i % 6]), 0.08); img = rgb.convert("RGBA")
         img.alpha_composite(pe.BAND)
         if idx == 0:
             pe.hook_title(img, hook_text, first.get("hl", set()), lt, s["dur"], y0=985 if hook_low else 440 if sponsor else 250, shade=not hook_low)
-        draw_sponsor(img, sponsor, s.get("ending"))
+        draw_sponsor(img, sponsor, s.get("ending"), spec.get("sponsor_pos", "center"))
         if s.get("ending"):
             draw_question(img, s["words"], gt, lt)
         else:
@@ -435,10 +459,11 @@ def render(spec, out, work, voice="bm_george", speed=1.1):
         return img.convert("RGB")
 
     drop_at = scenes[1]["start"] if len(scenes) > 2 else 0.0
-    mix(audio, dur, [s["start"] for s in scenes[1:]], keys, spec.get("music", 0), f"{work}/mix.wav", drop_at)
+    mix(audio, dur, [s["start"] for s in scenes[1:]], keys, spec.get("music", 0), f"{work}/mix.wav", drop_at,
+        [(f, scenes[k4]["start"] + off, g) for f, k4, off, g in spec.get("sounds", [])])
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
                           "-i", "-", "-i", f"{work}/mix.wav", "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-tune", "film",
-                          "-maxrate", "12M", "-bufsize", "24M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+                          "-maxrate", "12M", "-bufsize", "24M", "-pix_fmt", "yuv420p", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "44100", "-c:a", "aac", "-b:a", "192k",
                           "-t", f"{dur:.2f}", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     marks = sorted({2} | {int((s["start"] + s["dur"] * 0.55) * FPS) for s in scenes} | {n - 5})
     thumbs = []
@@ -448,8 +473,9 @@ def render(spec, out, work, voice="bm_george", speed=1.1):
     p.stdin.close(); p.wait()
     for s in scenes:
         if "clip" in s:
-            if s["clip"].held > 3: print(f"WARNING: clip {s['bg']} ran out {s['clip'].held / FPS:.1f}s early (frozen): lower `at` or use another clip")
-            s["clip"].close()
+            for _, c0 in s["shots"]:
+                if c0.held > 3: print(f"WARNING: clip {c0.path} ran out {c0.held / FPS:.1f}s early (frozen): lower `at` or use another clip")
+                c0.close()
     sheet = Image.new("RGB", (360 * len(thumbs), 640))
     for k2, th in enumerate(thumbs): sheet.paste(th, (360 * k2, 0))
     sheet.save(f"{work}/sheet.png")
