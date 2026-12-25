@@ -1,13 +1,13 @@
 # Jarvis — daily run instructions
 
-Jarvis makes **10 fact Shorts a day** for the YouTube channel **RelateRipples**, all posted in **one morning launch from 8:00 to 9:00 AM Chicago, about one every 6–7 minutes**, alternating voices. They are built in two halves of 5:
-- **Half `am` — Adam voice (`am_adam`)**, slots **8:00, 8:13, 8:26, 8:40, 8:53 AM**.
-- **Half `pm` — current voice (`af_heart`)**, slots **8:06, 8:20, 8:33, 8:46, 9:00 AM**.
+Jarvis makes **10 fact Shorts a day** for the YouTube channel **RelateRipples**, all posted in **one morning launch from 8:00 to 9:00 AM Chicago, about one every 6–7 minutes**, all in George's voice. They are built in two halves of 5:
+- **Half `am` (voice: George, `bm_george`)**, slots **8:00, 8:13, 8:26, 8:40, 8:53 AM**.
+- **Half `pm` (voice: George, `bm_george`)**, slots **8:06, 8:20, 8:33, 8:46, 9:00 AM**.
 (The tags `am`/`pm` are just the two halves' names now; both post in the morning launch.)
 The scheduled task fires three times a day (Chicago time); the run's start time decides its job:
-- **9:17 PM run (starts 6 PM–10:30 PM): build TOMORROW's `am` half** (5 videos, Adam, its 5 slots above).
+- **9:17 PM run (starts 6 PM–10:30 PM): build TOMORROW's `am` half** (5 videos, George, its 5 slots above).
 - **11:17 PM run (starts 10:30 PM–midnight): build TOMORROW's `pm` half** (5 videos, current voice, its 5 slots above).
-- **5:17 AM run (starts midnight–7:45 AM): backup — fill any empty slots of TODAY's launch**, both halves (Adam for `am` slots, af_heart for `pm` slots; one day file per half you fill).
+- **5:17 AM run (starts midnight–7:45 AM): backup — fill any empty slots of TODAY's launch**, both halves (George for all; one day file per half you fill).
 - A run that starts 7:45 AM–6 PM has nothing to do: report "launch window passed or already queued" and stop.
 Building the night before gives each half 9–11 hours, so Wikimedia's rate limits don't cost us videos; the 5:17 AM run normally finds nothing to do and stops quickly.
 Below, `RUN` means `YYYY-MM-DD-am` or `YYYY-MM-DD-pm` (the posting date in America/Chicago + the half tag), e.g. `2026-12-13-am`. If `days/RUN.py` already exists (a backup run filling gaps), use `RUN-b` for your files instead so nothing is overwritten.
@@ -21,9 +21,9 @@ Buffer allows 3 posts a day, so make **3 excellent videos a day, all animals**, 
 2. **The surprise first.** Scene 1's `voice` must be exactly `hook_text`: the whole claim in 3-6 words ("Cheetahs can't roar. They chirp."), over the best close-up of the animal's face. No lead-in, no "you were taught".
 3. **End on a question.** `question="..."` (required): a short question about THIS video that people want to argue about or answer from experience ("So is a cheetah a big cat or not?", "Which is prettier, the red male or the golden female?"). Never generic, never answered by the video itself, never about something harmful. Repeat the same question in the description. It is spoken and shown with COMMENT BELOW; "Follow for a new fact every day!" is now a small on-screen line, no longer spoken, and there is no separate outro. The video stops right after the question so it loops.
 4. **Sponsor logo** sits lower (engine: y=300) for the whole video and reads LINK IN BIO on the question. Frame clips so heads sit below it (from about 24% down): move `cam`, or add `drop=0.05-0.15` to the scene.
-5. Finished example to match: `examples/cheetah_new_format.mp4`. Spec format: `examples/clip_template.py` and `days/2026-12-24-am.py`. Total 45-55 words including the question, 16-19 s. Calm rules still apply: no zooms, punches, flashes or whooshes.
+5. Finished example to match: `examples/cheetah_new_format.mp4`. Spec format: `examples/clip_template.py` and `days/2026-12-24-am.py`. Total 42-50 words including the question, 16-19 s (George speaks about 8% slower than Adam did). Calm rules still apply: no zooms, punches, flashes or whooshes.
 6. **No follow-up videos.** Dec 18-23: all 8 follow-ups checked got fewer views than their originals (bear 930 -> 52, seahorse 898 -> 76). Ignore Growth loop step 1; instead note which KIND of animal and claim won (well-known big animals: snow leopard, tiger, bear, beaver, bulls).
-7. Voice: am_adam for every video (Landon, Dec 23: keep Adam; no ElevenLabs for now).
+7. **Voice: George (`VOICE = "bm_george"`) for every video, day and night runs alike** (Landon, Dec 25). Older lines that say Adam (am_adam) or af_heart no longer apply. The engine speaks him with British pronunciation; keep American spelling on screen.
 8. Monetization facts (YouTube Help, Dec 2026): 500 subs + 3M Shorts views/90 days = fan funding only; ad money = 1,000 subs + 10M Shorts views/90 days (20M for new applicants from Feb 1, 2027) or 4,000 watch hours.
 9. Commit `clips/*/credits.json` with the day file.
 
@@ -35,8 +35,8 @@ Buffer allows 3 posts a day, so make **3 excellent videos a day, all animals**, 
 - **While the cap is on, if the posting date has fewer than 3 posts scheduled:** fill up to 3 with backlog first, then build only as many new videos as are still needed to reach 3.
 - Dec 24 posts (robins 8:41, cheetahs 8:54, cardinals 9:05) were remade in the new format on Dec 23. Check that they published.
 - **Finished but unposted videos (backlog; old photo format, so post them only if a slot would otherwise stay empty).** These are in topics_log.md but were never published, so posting them is not a repeat. Dec 22 ones have a failed Buffer post: move it with `edit_post` (mode customScheduled + dueAt), don't create a second post. Remove a line once it is published.
-  - opossums play dead (af_heart), post 6b2a10fab3b57be55d213a98
-  - walrus whiskers (Adam), never in Buffer yet, use `create_post`: https://raw.githubusercontent.com/spetland/jarvis-shorts/media-2026-12-23-am/2026-12-23-am_walruswhiskers.mp4 (title, description and hashtags in days/2026-12-23-am.py)
+  - opossums play dead (old voice; remake with George before posting), post 6b2a10fab3b57be55d213a98
+  - walrus whiskers (old voice; remake with George before posting), never in Buffer yet, use `create_post`: https://raw.githubusercontent.com/spetland/jarvis-shorts/media-2026-12-23-am/2026-12-23-am_walruswhiskers.mp4 (title, description and hashtags in days/2026-12-23-am.py)
 
 ## Goals and what the data says (from YouTube Analytics, Dec 12–15)
 - **Goals:** 3,000,000 qualified Shorts views between Dec 12 and Mar 12 (YouTube Partner Program), and as many subscribers as possible (stretch: 10K). Every view must be organic: never buy views/subs, never use view bots, sub4sub or misleading titles — that would disqualify the channel from monetization.
@@ -73,7 +73,7 @@ Do not add new effects without asking Landon.
 - Buffer channel (YouTube, RelateRipples): `6b1756905ead0a865d4fddef`
 - Post times: the 5 slots of your half (above), America/Chicago (`dueAt` like `2026-12-13T08:07:00-06:00`; `-05:00` during daylight time; check `get_account` currentTime for the offset).
 - YouTube metadata: `type: short`, `categoryId: "27"` (Education), `madeForKids: false`, `privacy: public`, `notifySubscribers: true`.
-- Video: 1080x1920, **15 seconds minimum** (engine enforces), speed 1.1 (engine default). **Target length: 17–20 seconds** (viewers stay ~17 s on average). **Voices:** `am` half = `am_adam` (American man, deep); `pm` half = `af_heart` (American woman). Set via `VOICE` in the day file.
+- Video: 1080x1920, **15 seconds minimum** (engine enforces), speed 1.1 (engine default). **Target length: 17–20 seconds** (viewers stay ~17 s on average). **Voice:** `bm_george` for every video. Set via `VOICE` in the day file.
 - **Ending:** the engine automatically adds the outro: on-screen text "Follow for a new fact every day!" and the voiceover
   "Follow for a new fact every day!". Never write your own follow scene and never shorten that line.
 
@@ -87,7 +87,7 @@ Do not add new effects without asking Landon.
    Wikimedia rate-limits: run these one at a time (the script already waits and retries). **Open each downloaded photo and look at it**: it must clearly show the subject, be sharp, and contain no text, watermarks, or people's faces. Note where the subject sits (0–1 coordinates) for camera moves.
    If a topic has fewer than 2 good photos after a few searches, switch to a different topic that does.
    If Wikimedia is completely unreachable, still use the premium engine with animated backgrounds (`ice`, `ocean`, `space`, `sunset`) and report it.
-5. **Write `days/RUN.py`** (set `DAY = "RUN"` inside it so photo paths are `photos/RUN/...`; also set `VOICE = "am_adam"` for the `am` half and `VOICE = "af_heart"` for the `pm` half — make_day.py passes it to the engine) in the exact format of `examples/premium_example.py`:
+5. **Write `days/RUN.py`** (set `DAY = "RUN"` inside it so photo paths are `photos/RUN/...`; also set `VOICE = "bm_george"` — make_day.py passes it to the engine) in the exact format of `examples/premium_example.py`:
    - **4–5 scenes** (the engine adds the outro), about **40–50 words of voiceover in total**, so the video lands at **17–20 seconds**. Scene 1 is the hook, then 3–4 quick payoff scenes. No filler, no "bonus fact" padding.
    - **The hook decides whether people stay — about half swipe away in the first second.** The engine shows the hook as a big headline at the top from the very first frame and starts the voice instantly, so the hook line must work on its own:
      - **Two layers:** the on-screen headline (`hook_text`, 3–7 words, the bold claim: "Polar bears are secretly black.") and the spoken hook (scene 1 `voice`, 8–14 words, which can add a number, a contrast or a "you": "You've pictured polar bears wrong your whole life. Their skin is black.").

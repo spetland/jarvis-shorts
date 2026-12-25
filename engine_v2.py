@@ -64,6 +64,10 @@ def _clean(ph):
     return "".join(c for c in ph if c not in STRESS and c not in " .,!?;:—…\"'")
 
 
+def lang_of(voice):
+    return "en-gb" if voice[0] == "b" else "en-us"            # bm_/bf_ voices are British
+
+
 def speak(text, voice, speed):
     """One continuous take with exact per-word times.
     Returns audio (float32 @ sr), sr and [(start, end)] for every whitespace word of `text`."""
@@ -71,7 +75,7 @@ def speak(text, voice, speed):
     if _kok is None:
         from kokoro_onnx import Kokoro
         _kok = Kokoro(dur_model(), f"{TTS_DIR}/voices-v1.0.bin")
-    a, sr, tim = _kok.create_timed(text, voice=voice, speed=speed, lang="en-us", sentence_pause=0.12, clause_pause=0.05)
+    a, sr, tim = _kok.create_timed(text, voice=voice, speed=speed, lang=lang_of(voice), sentence_pause=0.12, clause_pause=0.05)
     # spoken phoneme stream, one entry per phoneme char with its time span
     P, PT = [], []
     for t in tim:
@@ -81,7 +85,7 @@ def speak(text, voice, speed):
     # phonemize each word alone, concatenate, then align the two phoneme streams
     words = text.split(); Q, owner = [], []
     for i, w in enumerate(words):
-        q = _clean(_kok.tokenizer.phonemize(w, "en-us")) or "?"
+        q = _clean(_kok.tokenizer.phonemize(w, lang_of(voice))) or "?"
         Q.extend(q); owner.extend([i] * len(q))
     import difflib
     sm = difflib.SequenceMatcher(None, Q, P, autojunk=False)
@@ -348,7 +352,7 @@ def mix(voice, dur, cuts, keys, idx, path, drop_at):
 
 
 # ------------------------------------------------------------------ render
-def render(spec, out, work, voice="am_adam", speed=1.1):
+def render(spec, out, work, voice="bm_george", speed=1.1):
     os.makedirs(work, exist_ok=True)
     photos = {k: pe.Photo(v) for k, v in spec.get("photos", {}).items()}
     scenes = [dict(s) for s in spec["scenes"]]

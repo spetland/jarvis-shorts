@@ -16,4 +16,4 @@ SPEC = dict(
     ],
     question="So is a cheetah a big cat or not?", question_hl={"BIG", "CAT"}, question_bg="face", question_at=18.4, question_cam=(0.48, 0.5, 1.0))
 if __name__ == "__main__":
-    print("DUR", engine_v2.render(SPEC, sys.argv[1], "out/work_clip_template", voice="am_adam"))
+    print("DUR", engine_v2.render(SPEC, sys.argv[1], "out/work_clip_template", voice="bm_george"))
