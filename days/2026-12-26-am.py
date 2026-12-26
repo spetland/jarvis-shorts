@@ -6,10 +6,10 @@ END = " Subscribe for a new fact every day!\nPresented by Northbound Sites: http
 ZEBRA = dict(
     clips={k: C(k) for k in ("zb1", "zb2", "zb3", "zb5")}, music=2, sponsor_pos="left", hook_text="Zebra stripes aren't for hiding.",
     scenes=[
-        dict(voice="Zebra stripes aren't for hiding.", hl={"HIDING"}, bg="zb1", at=14.0, cam=(0.44, 0.42, 0.8)),
+        dict(voice="Zebra stripes aren't for hiding.", hl={"HIDING"}, bg="zb1", at=13.7, cam=(0.44, 0.42, 0.8)),
         dict(voice="Studies found they don't hide zebras from lions. They fool something much smaller.", hl={"SMALLER"},
-             bg="zb3", at=6.6, cam=(0.4, 0.45, 0.8), then=[dict(bg="zb2", at=15.0, cam=(0.52, 0.55, 0.8))]),
-        dict(voice="Scientists put striped coats on horses and watched.", hl={"HORSES"}, bg="zb5", at=1.0, cam=(0.5, 0.5, 0.9)),
+             bg="zb3", at=1.4, cam=(0.48, 0.45, 1.0), then=[dict(bg="zb2", at=11.4, cam=(0.56, 0.6, 0.8)), dict(bg="zb2", at=14.2, cam=(0.53, 0.55, 0.8))]),
+        dict(voice="Scientists put striped coats on horses and watched.", hl={"HORSES"}, bg="zb5", at=1.0, cam=(0.37, 0.5, 0.9)),
         dict(voice="Biting flies flew right past, or bumped into them and bounced off.", hl={"FLIES", "BOUNCED"},
              bg="zb2", at=2.0, cam=(0.6, 0.55, 0.7), then=[dict(bg="zb1", at=3.0, cam=(0.3, 0.5, 0.75))]),
     ],
