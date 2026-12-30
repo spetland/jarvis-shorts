@@ -23,7 +23,7 @@ LIES = dict(
         dict(voice="Lie two: turtles can crawl out of their shells. The shell is made from their own ribs and backbone.", hl={"SHELLS", "RIBS", "BACKBONE"},
              bg="tu5", at=8.0, cam=(0.4, 0.5, 1.0), then=[dict(bg="tu4", at=2.0, cam=(0.5, 0.5, 1.0))]),
         dict(voice="Lie three: bald eagles scream like in the movies.", hl={"EAGLES", "SCREAM"}, bg="ea2", at=1.0, cam=(0.5, 0.5, 1.0)),
-        dict(voice="That's usually a red-tailed hawk. Real eagles whistle and chirp.", hl={"HAWK", "CHIRP"}, bg="hk1", at=8.4, cam=(0.45, 0.45, 0.75),
+        dict(voice="That's usually a red-tailed hawk. Real eagles whistle and chirp.", hl={"HAWK", "CHIRP"}, bg="hk1", at=8.4, cam=(0.49, 0.5, 0.95),
              then=[dict(bg="ea2", at=10.6, cam=(0.5, 0.5, 1.0))]),
     ],
     question="Which movie gets animals the most wrong?", question_hl={"MOVIE", "WRONG"}, question_bg="tu5", question_at=11.5, question_cam=(0.4, 0.5, 1.0))
