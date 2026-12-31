@@ -4,27 +4,27 @@ VOICE = "bm_george"
 C = lambda n: f"clips/{DAY}/{n}.mp4"
 END = " Subscribe for a new fact every day!\nPresented by Northbound Sites: https://northboundsites.netlify.app"
 LIES = dict(
-    clips={k: C(k) for k in ("sl1", "sl2", "sl5", "mo1", "mo2", "to1", "to3", "to4")}, music=0, hook_text="Three animal lies you still believe.",
+    clips={k: C(k) for k in ("sl1", "sl2", "sl5", "mo2", "to1", "to3", "to4")}, music=0, hook_text="Three animal lies you still believe.",
     scenes=[
         dict(voice="Three animal lies you still believe.", hl={"LIES"}, bg="sl2", at=8.3, cam=(0.46, 0.64, 0.7)),
         dict(voice="Lie one: sloths sleep all day. In the wild, they get less than ten hours.", hl={"SLOTHS", "TEN", "HOURS"},
              bg="sl5", at=2.0, cam=(0.5, 0.55, 0.85), then=[dict(bg="sl1", at=10.5, cam=(0.45, 0.5, 1.0))]),
         dict(voice="Lie two: mice love cheese. Given a choice, they'd usually rather have seeds, or something sweet.", hl={"MICE", "CHEESE", "SEEDS"},
-             bg="mo1", at=11.6, cam=(0.56, 0.5, 1.0), then=[dict(bg="mo2", at=2.5, cam=(0.34, 0.67, 0.65))]),
+             bg="mo2", at=2.5, cam=(0.34, 0.67, 0.65), then=[dict(bg="mo2", at=5.6, cam=(0.29, 0.59, 0.82))]),
         dict(voice="Lie three: touching a toad gives you warts.", hl={"TOAD", "WARTS"}, bg="to1", at=2.0, cam=(0.52, 0.5, 0.8)),
         dict(voice="But warts come from a human virus. Those bumps are glands, and some ooze poison.", hl={"VIRUS", "GLANDS", "POISON"}, bg="to4", at=0.3, cam=(0.45, 0.45, 0.9),
              then=[dict(bg="to4", at=2.6, cam=(0.55, 0.5, 0.6))]),
     ],
     question="Would you ever pick up a toad?", question_hl={"YOU", "TOAD"}, question_bg="to3", question_at=1.0, question_cam=(0.66, 0.5, 1.0))
 JAGUAR = dict(
-    clips={k: C(k) for k in ("ja1", "ja2", "ja4", "ja5", "ja8", "ja6")}, music=2, hook_text="This is not a leopard.",
+    clips={k: C(k) for k in ("ja1", "ja2", "ja5", "ja6")}, music=2, hook_text="This is not a leopard.",
     scenes=[
         dict(voice="This is not a leopard.", hl={"NOT", "LEOPARD"}, bg="ja1", at=2.5, cam=(0.45, 0.46, 0.8)),
-        dict(voice="It's a jaguar, and the proof is hiding in its coat.", hl={"JAGUAR", "COAT"}, bg="ja8", at=5.0, cam=(0.52, 0.52, 0.62)),
+        dict(voice="It's a jaguar, and the proof is hiding in its coat.", hl={"JAGUAR", "COAT"}, bg="ja2", at=2.9, cam=(0.52, 0.36, 0.72)),
         dict(voice="Jaguars often have little dots inside their spots.", hl={"DOTS", "INSIDE"}, bg="ja2", at=2.5, cam=(0.75, 0.42, 0.5)),
         dict(voice="A leopard's spots are usually empty.", hl={"LEOPARD'S", "EMPTY"}, bg="ja6", at=9.0, cam=(0.47, 0.58, 0.8)),
-        dict(voice="And for its size, a jaguar has the strongest bite of any big cat.", hl={"STRONGEST", "BITE"}, bg="ja4", at=4.0, cam=(0.54, 0.65, 0.7),
-             then=[dict(bg="ja1", at=0.2, cam=(0.42, 0.36, 0.6))]),
+        dict(voice="And for its size, a jaguar has the strongest bite of any big cat.", hl={"STRONGEST", "BITE"}, bg="ja1", at=0.2, cam=(0.42, 0.36, 0.6),
+             then=[dict(bg="ja1", at=4.0, cam=(0.5, 0.5, 1.0))]),
     ],
     question="Now look closely: which cat is this?", question_hl={"WHICH", "CAT"}, question_bg="ja5", question_at=11.0, question_cam=(0.45, 0.5, 1.0))
 REDPANDA = dict(
