@@ -42,7 +42,7 @@ def block(b,last,nx):
             if go or inb or outb:
                 im=np.frombuffer(by,np.uint8).reshape(1080,1920,3).astype(np.float32)
                 if go: im=f(im)
-                if inb or outb: l=LOOK[b["look"] if inb else b["nl"]]; im=gfx.band(im,1+(q+1)/NC if inb else 1-tail/NC,[[v*.25 for v in l["grad"]],l["grad"],l["accent"]])
+                if inb or outb: l=LOOK[b["look"] if inb else b["nl"]]; im=gfx.band(im,1+(q+1)/NC if inb else 1-tail/NC,[l["accent"],l["grad"],[v*.16 for v in l["grad"]]])
                 by=im.clip(0,255).astype(np.uint8).tobytes()
             wr.stdin.write(by)
         wr.stdin.close(); wr.wait(); rd.stdout.close(); rd.wait(); os.remove(tmp)

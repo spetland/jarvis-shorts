@@ -64,7 +64,7 @@ b("By now, the families of Tarangire have reached the question that will decide 
 b("Scientists were following twenty one families there, in three great clans. Between them, they had eighty one calves. In a normal year, about two in every hundred would die. This time, it was sixteen.","G:crowd",1.0)
 b("If you stay in the park, you know where the water is. But the food is running out. If you leave, you walk into land where a wrong turn could cost you your baby.","32536851@0,1.2,.5,.55 33660428@1 37085804@20",.55,ov="WORDS|a wrong turn")
 b("Most of one clan stayed.","28830333@10,1,.5,.40",.5)
-b("Most families in the other two clans turned their backs on the river, and disappeared.","12596723@8,1.3,.6,.55 33660367@1",.8)
+b("Most families in the other two clans turned their backs on the river, and disappeared.","12596723@8,1.3,.6,.55 33660367@1,1.7,.44,.44",.8)
 b("The clan that stayed had twenty seven calves. It lost eleven. The clans that left had fifty four. They lost five.","G:clans",1.3)
 b("And here is the strange part. They weren't going to their usual wet season home. There was no permanent water there. They were going somewhere else.","33660372@1 33660354@1 31223126@4",.6)
 b("So who told them where to go?","17199606@1,1.5,.55,.35",1.2,fx="quiet",ov="WORDS|who told them")
