@@ -16,6 +16,9 @@ def planned():
                 if o>.6: print("  ",b["i"],s["id"],f"repeats {o:.1f}s already seen in beat {i2}")
             U.setdefault(s["id"],[]).append((b["i"],a,e,s["z"]))
     many=[(k,len(v)) for k,v in U.items() if len(v)>4]; print("   used more than 4 times:",many) if many else None
+    for b in P:
+        g0=next((sum(s["n"] for s in b["shots"][:q])/25 for q,s in enumerate(b["shots"]) if "g" in s),None)
+        if b["ch"] and g0 is not None and g0<5.5: print("  ",b["i"],"chapter title covers a graphic: give the title its own line"); bad+=1
     k=next((b["t"]+sum(s["n"] for s in b["shots"][:q])/25 for b in P for q,s in enumerate(b["shots"]) if s.get("g") and FILM.GFX[s["g"]]["kind"]=="title"),None); print(f"title card at {k:.0f}s" if k else "NO TITLE CARD")
     w=len(P[0]["text"].split()); print(f"first line: {w} words, {P[0]['n']/25:.1f}s"); 
     if w>14: print("   FIRST LINE TOO LONG: 14 words at most"); bad+=1

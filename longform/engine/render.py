@@ -23,7 +23,7 @@ def block(b,last,nx):
     if LK["bars"]: fl.append(f"[{cur}]drawbox=0:0:iw:132:black:fill,drawbox=0:ih-132:iw:132:black:fill[br]"); cur="br"
     if last: fx.append(f"fade=out:st={D-1.5:.2f}:d=1.5")
     ov=b["ch"] or b["ov"] or b["nl"] or ""; ex=["-c:v","libx264","-preset","veryfast","-crf","17","-g","50","-pix_fmt","yuv420p","-video_track_timescale","12800","-threads","1"]; tmp=f"{WK}/seg/t{i:03d}.mp4"
-    fl.append(f"[{cur}]"+",".join((fx if not ov else [])+["format=yuv420p"])+"[out]")
+    fl.append(f"[{cur}]"+",".join((fx if not ov else [])+["tpad=stop_mode=clone:stop_duration=1","format=yuv420p"])+"[out]")
     r=subprocess.run(["ffmpeg","-nostdin","-y","-v","error"]+inp+["-filter_complex_threads","1","-filter_complex",";".join(fl),"-map","[out]","-frames:v",str(b["n"]),"-r","25"]+(["-c:v","libx264","-preset","ultrafast","-crf","8","-threads","1",tmp] if ov else ex+[out]),capture_output=True,text=True)
     if r.returncode: print("ERR",i,r.stderr[-500:],flush=True); return 1
     if ov:

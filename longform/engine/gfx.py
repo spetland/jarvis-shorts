@@ -81,7 +81,7 @@ def g_big(g,n):
         if ttl:
             yy=g.get("suby",876); w=190*eo((t-t0-.7)/1); line(im,W/2-w,yy-30,W/2+w,yy-26,AM,c01((t-t0-.7)/.3)); text(im,g["sub"].upper(),W/2,yy,"Inter-SemiBold",fit(g["sub"].upper(),"Inter-SemiBold",40,1700,8),WH,ez((t-t0-.9)/.8),sp=8,anchor="c")
             if g.get("note"): text(im,g["note"],W/2,985,"Inter-Medium",27,PALE,ez((t-t0-1.3)/.8),anchor="c")
-        elif g.get("label"): label(im,g["label"].upper(),g.get("source",""),110,872,t-t0-(g.get("count",2.0)*.6 if cnt else .4),560)
+        elif g.get("label"): label(im,g["label"].upper(),g.get("source",""),110,g.get("ly",872),t-t0-(g.get("count",2.0)*.6 if cnt else .4),560)
         yield im*VIG
 # crowd: every one of N real babies; give `left` (only these stay lit, count falls) or `lost` (these go dark, count climbs). Use whichever is smaller
 def g_crowd(g,n):
