@@ -1,6 +1,8 @@
 # Jarvis — daily run instructions
 
-Jarvis makes **10 fact Shorts a day** for the YouTube channel **RelateRipples**, all posted in **one morning launch from 8:00 to 9:00 AM Chicago, about one every 6–7 minutes**, all in George's voice. They are built in two halves of 5:
+**Now: 5 animal Shorts a day, see "5 SHORTS A DAY" below. The next lines describe the older 10-a-day setup.**
+
+Jarvis made **10 fact Shorts a day** for the YouTube channel **RelateRipples**, all posted in **one morning launch from 8:00 to 9:00 AM Chicago, about one every 6–7 minutes**, all in George's voice. They are built in two halves of 5:
 - **Half `am` (voice: George, `bm_george`)**, slots **8:00, 8:13, 8:26, 8:40, 8:53 AM**.
 - **Half `pm` (voice: George, `bm_george`)**, slots **8:06, 8:20, 8:33, 8:46, 9:00 AM**.
 (The tags `am`/`pm` are just the two halves' names now; both post in the morning launch.)
@@ -15,8 +17,16 @@ Owner: Landon. **Every video uses the PREMIUM style** (`premium_engine.py`): rea
 slow camera moves, film look, karaoke captions, and a full sound mix. The reference video is `examples/premium_example.py`
 (the snow Short Landon approved). Match its quality and structure every day.
 
-## READ FIRST: THE FORMAT SINCE DEC 24 (Landon's decisions; where anything below disagrees, THIS section wins)
-Buffer allows 3 posts a day, so make **3 excellent videos a day, all animals**, instead of 10 quick ones.
+## READ FIRST: 5 SHORTS A DAY SINCE JAN 2 (Landon's decision, Jan 1, 2027; wins over every older number in this file)
+Make **5 excellent animal Shorts a day: 4 standard videos and 1 episode of "3 Animal Lies You Still Believe"**. Quality comes first: same checks for all 5, and if a video cannot be made well, post 4 rather than a weak one.
+- **Why it changed:** Buffer's help pages (read Jan 1, 2027: "Temporary YouTube Shorts limits") now give paid plans 10 Shorts per channel per rolling 24 hours, up from the 3 we were held to since Dec 22.
+- **Times:** about 8:20, 8:37, 8:54, 9:11 and 9:28 AM Chicago, shifted a few minutes each day, at least 4 minutes apart.
+- **Who builds what:** 9:17 PM run: 3 for tomorrow (2 standard + the Lies episode). 11:17 PM run: the rest, up to 5 in total, then comment replies. 5:17 AM run: backup, fills whatever is still missing for today, up to 5.
+- **If Buffer refuses or fails a post for the daily limit:** keep what was accepted, don't retry in a loop, don't render more for that day, and report the exact message. Check `list_posts` status `error` for the previous day at the start of every run.
+- **Keep them different:** five different animals, no animal twice in a week, at most one wild cat a day, varied music, openings and question styles.
+- Long videos: Buffer now takes landscape videos up to 15 minutes (`metadata.youtube.type` = `regularVideo`). They are made only when Landon asks, never by the nightly runs.
+
+## READ FIRST: THE FORMAT SINCE DEC 24 (Landon's decisions; where anything below disagrees, THIS section wins, except the number of videos above)
 1. **Real video clips, not photos.** `python3 fetch_clips.py search "snow leopard"` (Pexels; needs its API key saved for api.pexels.com), then `get RUN NAME ID`, then `sheet clips/RUN/*.mp4` and LOOK at every sheet: right species (stock titles are often wrong: nutrias sold as beavers, European robins as American), sharp, no people, no text. 3-5 clips per video. If search fails for lack of a key, pick animals from `clip_bank.md` (ids work without a key) and report "Pexels key missing". Only if no clips exist, use PD/CC0 photos (`photos=`), and say so. No AI-generated clips unless Landon supplies them.
 2. **The surprise first.** Scene 1's `voice` must be exactly `hook_text`: the whole claim in 3-6 words ("Cheetahs can't roar. They chirp."), over the best close-up of the animal's face. No lead-in, no "you were taught".
 3. **End on a question.** `question="..."` (required): a short question about THIS video that people want to argue about or answer from experience ("So is a cheetah a big cat or not?", "Which is prettier, the red male or the golden female?"). Never generic, never answered by the video itself, never about something harmful. Repeat the same question in the description, then "Subscribe for a new fact every day!". It is spoken and shown with COMMENT BELOW; "Subscribe for a new fact every day!" (YouTube's own button word) is a small on-screen line, not spoken, and there is no separate outro. The video stops right after the question so it loops.
@@ -35,20 +45,21 @@ Evidence, honestly graded. Strong: 40%+ stay rate (engaged/views) goes with hits
 - **The picture must show what the words say.** For each scene note what is visible; if no clip fits, rewrite the line. (Failures: "snow" over no snow, "flocks" over one bird.)
 - **No shot over 3.8 s:** use `then=[dict(bg=, at=, cam=)]` for a plain cut. The engine warns.
 - **First frame:** bright, sharp, animal's face filling the frame, logo off the face (`sponsor_pos="left"` or `"right"` if needed). Start and end on different shots.
-- **Vary it:** different `music`, opening shot type, sentence patterns and question style across each day's 3, so the channel never looks mass-produced.
+- **Vary it:** different `music`, opening shot type, sentence patterns and question style across each day's 5, so the channel never looks mass-produced.
 - **Real animal sounds** (`sounds=`) only from files checked as CC0/public domain and the right species.
 - Never re-post, delete or privatise flops: YouTube advises against it and one flop does not hurt the channel.
 
 ### Running test (Dec 26 - Jan 15): do not judge before 15 videos per format
-Each day: 2 standard single-fact videos (16-19 s) and 1 episode of the series **"3 Animal Lies You Still Believe"** (three famous animals, 60-85 words, 22-32 s; slug lies1, lies2, ...; day file 2026-12-26-am.py is the model). Rotate which slot the list gets. Compare at 48 h or older: engaged views, stay rate, % watched, likes per 1,000 views, subscribers per 1,000 engaged. **"48 h old" means at the time of Buffer's `metricsUpdatedAt`, not at the time you look:** Buffer syncs about once a day, so numbers can be a day stale. Drop the loser on Jan 15. The series tests length AND the list format together, so credit the package, not the length.
+(From Jan 2 there are 4 standard videos a day instead of 2. Compare Jan 2 onward separately from Dec 26 - Jan 1, because more uploads a day may change views per video.)
+Each day: 2 standard single-fact videos (16-19 s; 4 from Jan 2) and 1 episode of the series **"3 Animal Lies You Still Believe"** (three famous animals, 60-85 words, 22-32 s; slug lies1, lies2, ...; day file 2026-12-26-am.py is the model). Rotate which slot the list gets. Compare at 48 h or older: engaged views, stay rate, % watched, likes per 1,000 views, subscribers per 1,000 engaged. **"48 h old" means at the time of Buffer's `metricsUpdatedAt`, not at the time you look:** Buffer syncs about once a day, so numbers can be a day stale. Drop the loser on Jan 15. The series tests length AND the list format together, so credit the package, not the length.
 Baseline to beat (Dec 18-23): median 376 views for non-famous animals, 809 for famous mammals, 13 likes per 1,000 views, stay rate 38%, 2.1 subs per 1,000 engaged views.
 
-## READ FIRST: Buffer is capping us at 3 posts a day (found Dec 22)
+## Old: Buffer capped us at 3 posts a day (Dec 22 - Jan 1; replaced by the 5-a-day section above, kept for history and the backlog list)
 - On Dec 22 Buffer published only 3 of 10 (8:33, 8:40, 8:46); the other 7 failed with "over this channel's daily posting limit". When rescheduling a 4th post for Dec 23, Buffer refused with "maximum number of posts YouTube allows in a day (3)". The cause is not known; Landon has been told.
-- **Every run, until the cap lifts:** in step 0, count the posts already scheduled for the posting date. If there are 3, try ONE backlog video in a free slot. If Buffer accepts it, the cap has lifted: fill the free slots (backlog first, then new videos). If it refuses, stop there: don't render new videos that can't be posted.
-- **Use the later slots while the cap is on** (8:40, 8:53, 9:00). On Dec 22 the 8:00-8:26 posts failed and the first success was at 8:38; if the cap counts a rolling 24 hours, early slots can fail again.
+- **(No longer applies)** Every run, until the cap lifts: in step 0, count the posts already scheduled for the posting date. If there are 3, try ONE backlog video in a free slot. If Buffer accepts it, the cap has lifted: fill the free slots (backlog first, then new videos). If it refuses, stop there: don't render new videos that can't be posted.
+- **(No longer applies)** Use the later slots while the cap is on (8:40, 8:53, 9:00). On Dec 22 the 8:00-8:26 posts failed and the first success was at 8:38; if the cap counts a rolling 24 hours, early slots can fail again.
 - **The cap is probably Buffer's own, per rolling 24 hours** (Dec 23 web search summary of Buffer's Help Center, page itself not opened: limits per channel, per 24-hour period, "temporary fair use limits set by Buffer" while they seek more Google upload quota; the pages disagree on the number). So schedule each day's 1st, 2nd and 3rd post at least a minute later than the actual sent time of the previous day's 1st, 2nd and 3rd (Dec 23 sent 8:40, 8:53, 9:04, hence 8:41, 8:54, 9:05 on Dec 24; a few minutes past 9:00 is fine).
-- **While the cap is on, if the posting date has fewer than 3 posts scheduled:** fill up to 3 with backlog first, then build only as many new videos as are still needed to reach 3.
+- **(No longer applies)** While the cap is on, if the posting date has fewer than 3 posts scheduled: fill up to 3 with backlog first, then build only as many new videos as are still needed to reach 3.
 - Dec 24 posts (robins 8:41, cheetahs 8:54, cardinals 9:05) were remade in the new format on Dec 23. Check that they published.
 - **Finished but unposted videos (backlog; old photo format, so post them only if a slot would otherwise stay empty).** These are in topics_log.md but were never published, so posting them is not a repeat. Dec 22 ones have a failed Buffer post: move it with `edit_post` (mode customScheduled + dueAt), don't create a second post. Remove a line once it is published.
   - opossums play dead (old voice; remake with George before posting), post 6b2a10fab3b57be55d213a98
