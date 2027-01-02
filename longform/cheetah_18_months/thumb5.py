@@ -31,6 +31,6 @@ g=np.exp(-(((xx-960)/300)**2+((yy-800)/330)**2))[...,None]; im+=g*np.array([30,1
 beam=np.clip(1-np.abs(xx-960)/(120+yy*.22),0,1)**1.5*np.clip((yy-380)/500,0,1); im+=beam[...,None]*np.array([60,130,200],np.float32)*.35
 shadow(im,960,1040,200); paste(im,cub,960-215,560,490,(1.02,1.14,1.24),1.15)
 im*=(1-.45*np.clip((430-yy)/430,0,1)*np.exp(-((xx-960)/520)**2))[...,None]
-text(im,"ONLY 5%",W/2+2,54,"A",240,(70,200,255),1,sp=4,anchor="c",shadow=1,r=30,grad=(30,135,255)); text(im,"SURVIVE",W/2+2,300,"A",232,WH,1,sp=5,anchor="c",shadow=1,r=30)
-o=cv2.resize(im.clip(0,255).astype(np.uint8),(1280,720),interpolation=cv2.INTER_AREA); cv2.imwrite("up/thumbnail_5_percent.jpg",o,[1,95])
+text(im,"ONLY 4.8%",W/2+4,62,"A",204,(70,200,255),1,sp=4,anchor="c",shadow=1,r=30,grad=(30,135,255)); text(im,"SURVIVE",W/2+2,300,"A",232,WH,1,sp=5,anchor="c",shadow=1,r=30)
+o=cv2.resize(im.clip(0,255).astype(np.uint8),(1280,720),interpolation=cv2.INTER_AREA); cv2.imwrite("up/thumbnail_4.8_percent.jpg",o,[1,95])
 c=np.zeros((720,1620,3),np.uint8); c[:,:1280]=o; c[20:155,1330:1570]=cv2.resize(o,(240,135),interpolation=cv2.INTER_AREA); cv2.imwrite("th/sheet.jpg",c)
