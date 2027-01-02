@@ -104,6 +104,7 @@ def block(b,last,nextch):
         if s["id"] in GREEN: f+=",colorbalance=rm=.05:gm=-.03:bm=-.04,eq=saturation=.78"
         if s["id"] in {"39157029","28858968"}: f+=",huesaturation=colors=r+m:saturation=-0.75:intensity=-0.25:strength=3"
         if i in (51,53) and s["id"] in {"32414252","32414260","5514362"}: f+=",eq=brightness=-0.13:contrast=0.9:saturation=0.45,colorbalance=rs=-.1:bs=.14:rm=-.12:bm=.14"
+        if s["id"]=="30661292": f+=",eq=saturation=.62:brightness=.05:contrast=.90"
         if cw<1500: f+=",unsharp=5:5:.5"
         fl.append(f+f",{GR},vignette=PI/7.5,format=yuv420p,tpad=stop_mode=clone:stop_duration=1,setpts=N/25/TB,trim=end_frame={n}{tail}[s{j}]")
     cur="s0"; pos=S[0]["n"]

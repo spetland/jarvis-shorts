@@ -60,7 +60,7 @@ b("It can look like cowardice. But it might be the bravest thing she does all da
 # ---- 6
 b("And then, the sun goes down.", "9562221@1", 1.0, ch=("NIGHT","Nowhere to hide"))
 b("There's no cave. No burrow. No door to close. Just the dark, and the grass, and her body wrapped around theirs.", "34762877@8 30785084@6 32414252@32 41329346@1", .5)
-b("When a storm rolls in, they take it together.", "36245706@0.2 31701090@5", 1.4)
+b("When a storm rolls in, they take it together.", "36245706@0.2 31701090@1.9", 1.4)
 b("Nobody is coming to take over. There's no night off. She sleeps lightly, and she listens.", "5514362@3 32414260@17 11599944@30", .6)
 b("And in the morning, if they're lucky, everyone is still there.", "36441545@20 30661292@7", .9)
 b("Some mornings, not everyone is. She may call for a missing cub. And call again. And then she has to go. Because the others still need her.", "34743201@3 37788265@17 16680510@7 30333087@14,1,.5,.5", 2.0)

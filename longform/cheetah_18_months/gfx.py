@@ -180,7 +180,7 @@ def g_range(n):
         k=ez((t-1.25)/2.2); c=100000-93000*k
         text(im,f"{int(round(c/500)*500):,}",120,128,"A",300,WH,ez(t/.4),grad=(120,196,250),r=24)
         if t<1.25: text(im,"WILD CHEETAHS, AROUND 1900",128,62,"Inter-SemiBold",42,WH,ez(t/.5),sp=2)
-        else: text(im,"TODAY, FEWER THAN",128,62,"Inter-SemiBold",42,SAND,ez((t-1.7)/.7),sp=2); text(im,"ADULTS LEFT IN THE WILD",128,452,"Inter-SemiBold",42,WH,ez((t-3.1)/.6),sp=2)
+        else: text(im,"TODAY, FEWER THAN",128,62,"Inter-SemiBold",42,SAND,ez((t-3.1)/.5),sp=2); text(im,"ADULTS LEFT IN THE WILD",128,452,"Inter-SemiBold",42,WH,ez((t-3.1)/.6),sp=2)
         text(im,"Each light is 100 cheetahs",1796,74,"Inter-Medium",27,(215,225,232),ez((t-.3)/.6),anchor="r"); yield im*VIG
     yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
     for i,f in enumerate(vid("33660369",1,max(0,n-cut))):
