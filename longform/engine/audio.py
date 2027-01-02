@@ -90,5 +90,7 @@ for b in P:
         if x[-1] in ".?!" or ln>60 or(x[-1]=="," and ln>34) or i==len(w)-1: q.append((o+sp[cur[0]][0],o+sp[cur[-1]][1]+.15," ".join(w[j] for j in cur))); cur=[]
 q=[(a,min(z,q[i+1][0]) if i+1<len(q) else z,s) for i,(a,z,s) in enumerate(q)]
 open(f"{WK}/up/captions.srt","w").write("\n".join(f"{i+1}\n{tc(a)} --> {tc(z)}\n{s}\n" for i,(a,z,s) in enumerate(q)))
-subprocess.run(["ffmpeg","-nostdin","-y","-v","error","-i",f"{WK}/mix.wav","-af","volume=1.1dB,alimiter=limit=0.84","-c:a","aac","-b:a","256k",f"{WK}/audio.m4a"],check=True)
+import re
+LU=float(re.findall(r"I:\s+(-?[\d.]+) LUFS",subprocess.run(["ffmpeg","-nostdin","-hide_banner","-i",f"{WK}/mix.wav","-af","ebur128","-f","null","-"],capture_output=True,text=True).stderr)[-1])
+subprocess.run(["ffmpeg","-nostdin","-y","-v","error","-i",f"{WK}/mix.wav","-af",f"volume={-15-LU:.2f}dB,alimiter=limit=0.80:level=disabled","-c:a","aac","-b:a","256k",f"{WK}/audio.m4a"],check=True)
 C="\n".join(f"{int(s//60)}:{int(s%60):02d} {nm}" for nm,s in zip([FILM.META.get("open","The story")]+[b["ch"][1] if b["ch"][0].upper()==b["ch"][1].upper() else f"{b['ch'][0].capitalize()}: {b['ch'][1]}" for b in P if b["ch"]],starts)); open(f"{WK}/up/chapters.txt","w").write(C+"\n"); print("audio",round(T,1),"s"); print(C)

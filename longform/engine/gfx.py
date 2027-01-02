@@ -104,9 +104,11 @@ def g_crowd(g,n):
         col=o[...,:3]*np.array([.80,.92,1.08],np.float32)*lit; al=a if sel else a*.62; A[Y0:Y1,X0:X1]=A[Y0:Y1,X0:X1]*(1-a)+col*a; Bm[Y0:Y1,X0:X1]=Bm[Y0:Y1,X0:X1]*(1-al)+((col/lit*(1.0 if LOST else 1.18)) if sel else np.array([14,16,20],np.float32))*al
         u=a[...,0]>.4; D[Y0:Y1,X0:X1][u]=9 if sel else rnd; Z[Y0:Y1,X0:X1][u]=q; S[Y0:Y1,X0:X1]=np.maximum(S[Y0:Y1,X0:X1]*(1-a[...,0]),a[...,0]) if sel else S[Y0:Y1,X0:X1]*(1-a[...,0])
     halo=cv2.GaussianBlur(S,(0,0),34)*(0 if LOST else 1.5); D=np.where(D==0,.5,D); D2=np.where(D>5,0,D); t1=g.get("turn",3.9)
+    FL=g.get("fill"); mo=np.random.default_rng(4); MO=np.stack([mo.uniform(0,W,70),mo.uniform(120,H,70),mo.uniform(-26,-9,70),mo.uniform(-7,7,70),mo.uniform(.10,.34,70),mo.uniform(0,6.3,70)],1)    # fill: the animals arrive row by row until this second, and the number counts them
     for i in range(n):
-        t=i/25; ap=np.clip((t*1.25-.15-Z*.9)/.7,0,1)[...,None]; X=np.clip((t-t1-D2*1.15)/.7,0,1)[...,None]; X=X*X*(3-2*X); im=bg*(1-ap)+A*ap; im=im*(1-X)+Bm*X; k=ez((t-t1-.5)/1.3); im=im+halo[...,None]*(1-S[...,None])*np.array(GLOW,np.float32)*.8*k
-        c=N if t<t1 else round(Mn*ez((t-t1)/1.9)) if LOST else max(Mn,round(N-(N-Mn)*ez((t-t1)/1.9))); a=ez(t/.6); text(im,f"{c:,}",W/2-16,52,"A",230,HOT if (LOST and t>t1) or c<=Mn else WH,a,anchor="r",r=22); late=t>t1+(0 if LOST else .5); text(im,(g["after"] if late else g["before"]).upper(),W/2+26,70,"A",104,WH,a,sp=3)
+        t=i/25; ap=np.clip((t*(1.25 if FL is None else 1.6/FL)-.15-Z*.9)/(.7 if FL is None else .55),0,1)[...,None]; X=np.clip((t-t1-D2*1.15)/.7,0,1)[...,None]; X=X*X*(3-2*X); im=bg*(1-ap)+A*ap; im=im*(1-X)+Bm*X; k=ez((t-t1-.5)/1.3); im=im+halo[...,None]*(1-S[...,None])*np.array(GLOW,np.float32)*.8*k
+        for x_,y_,vx,vy,a_,ph in MO: put(im,BLOB,(x_+vx*t)%W-60,y_+vy*t+6*math.sin(t*.7+ph)-60,GLOW,a_*(.7+.3*math.sin(t*1.3+ph)),add=True)      # drifting dust keeps the picture alive
+        c=(N if FL is None else round(N*c01(t/FL)**1.0)) if t<t1 else round(Mn*ez((t-t1)/1.9)) if LOST else max(Mn,round(N-(N-Mn)*ez((t-t1)/1.9))); a=ez(t/.6); text(im,f"{c:,}",W/2-16,52,"A",230,HOT if (LOST and t>t1) or c<=Mn else WH,a,anchor="r",r=22); late=t>t1+(0 if LOST else .5); text(im,(g["after"] if late else g["before"]).upper(),W/2+26,70,"A",104,WH,a,sp=3)
         text(im,g["note2"] if late else g.get("note1",""),W/2+30,213,"Inter-Medium",30,PALE,ez((t-t1-.9)/.6) if late else a) if (g.get("note2") if late else g.get("note1")) else None; yield im*VIG
 # panels: 2 to 5 real shots side by side; the ones not in `win` go dark one by one
 def g_panels(g,n):

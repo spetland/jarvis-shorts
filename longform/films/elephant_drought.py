@@ -9,7 +9,7 @@ for _i in("11760745","11760747","11760749","11760750","11760753","11760754","117
 CUT=dict(i="37219183",t=.5)
 GFX=dict(
  title=dict(kind="title",id="17848790",ss=0,crop=(1,.5,.5),cutout=False,text="SHE REMEMBERED",sub="The drought that tested every elephant mother",note="Told with footage of many different elephants, some filmed in parks and zoos",size=330,y=150,suby=590,dim=.42),
- crowd=dict(kind="crowd",total=81,lost=16,turn="@This time",id="33660358",ss=3,cut=[("37219183",.5),("37219183",1.5),("37219183",2.6)],before="calves",after="died",note1="21 elephant families, Tarangire National Park",note2="About 1 in 5, in nine months. In a normal year it is about 1 in 50"),
+ crowd=dict(kind="crowd",total=81,lost=16,fill="@calves In a normal",turn="@This time",id="33660358",ss=3,cut=[("37219183",.5),("37219183",1.5),("37219183",2.6)],before="calves",after="died",note1="21 elephant families, Tarangire National Park",note2="About 1 in 5, in nine months. In a normal year it is about 1 in 50"),
  rain=dict(kind="meter",id="11760745",ss=1,crop=(1,.5,.5),max=30,tick=5,to=2.2,dec=1,at="@just over",x=420,anchor="l",size=430,label="Inches of rain in nine months",source="A normal year there brings about 26 inches",count=1.6),
  clans=dict(kind="versus",a=dict(id="32536851",ss=2,crop=(1.9,.12,.66),big="11 OF 27",small="calves died: clan that mostly stayed"),b=dict(id="17848790",ss=2,crop=(1.5,.42,.80),big="5 OF 54",small="calves died: clans that mostly left"),head="Stay or walk",first="@It lost eleven",turn="@They lost five"),
  lions=dict(kind="big",id="38919512",ss=0,crop=(1,.5,.5),to=23,at=.5,suf="%",label="Of recorded lion kills were elephant calves",source="Hwange National Park, Zimbabwe, 1998 to 2004",size=560,y=60),
@@ -70,7 +70,7 @@ b("And here is the strange part. They weren't going to their usual wet season ho
 b("So who told them where to go?","17199606@1,1.5,.55,.35",1.2,fx="quiet",ov="WORDS|who told them")
 # ---- MONTH 7
 b("To find the answer, you have to go back thirty five years.","9773765@1",.5,ch=("Month 7","The last great drought",7))
-b("Between 1958 and 1961, a drought just as terrible had struck this same land.","18658617@4,1.3,.4,.6 37533724@20",.5)
+b("Between 1958 and 1961, a drought just as terrible had struck this same land.","11025493@6 37533724@20",.5)
 b("Almost every elephant alive in 1993 was too young to remember it. But not all of them.","11760790@2,1.3,.5,.57 11760787@15,1.2,.5,.4",.5)
 b("The oldest matriarch was about forty five. So in the last great drought, she would have been a child of ten, walking behind her own mother.","G:age;1.3 11760783@12,1.9,.15,.55",.7)
 b("The two clans that mostly left still had elephants who were at least five years old back then. The clan that mostly stayed had none.","31223126@20 32756261@1,1,.5,.55",.6)
