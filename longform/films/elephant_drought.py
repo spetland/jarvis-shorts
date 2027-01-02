@@ -8,7 +8,7 @@ CUT=dict(i="37219183",t=.5)
 GFX=dict(
  title=dict(kind="title",id="17848790",ss=0,crop=(1,.5,.5),cutout=False,text="SHE REMEMBERED",sub="The drought that tested every elephant mother",note="Told with footage of many different elephants, some filmed in parks and zoos",size=330,y=150,suby=590,dim=.42),
  crowd=dict(kind="crowd",total=81,lost=16,turn="@This time",id="33660358",ss=3,cut=[("37219183",.5),("37219183",1.5),("37219183",2.6)],before="calves",after="died",note1="21 elephant families, Tarangire National Park",note2="About 1 in 5, in nine months. In a normal year it is about 1 in 50"),
- rain=dict(kind="meter",id="11760745",ss=1,crop=(1,.5,.5),max=30,tick=5,to=2.2,dec=1,at="@just over",suf=" INCHES",label="All the rain that fell in nine months",source="A normal year there brings about 26 inches",count=1.6),
+ rain=dict(kind="meter",id="11760745",ss=1,crop=(1,.5,.5),max=30,tick=5,to=2.2,dec=1,at="@just over",x=420,anchor="l",size=430,label="Inches of rain in nine months",source="A normal year there brings about 26 inches",count=1.6),
  clans=dict(kind="versus",a=dict(id="32536851",ss=2,crop=(1.9,.12,.66),big="11 OF 27",small="calves died: clan that mostly stayed"),b=dict(id="17848790",ss=2,crop=(1.5,.42,.80),big="5 OF 54",small="calves died: clans that mostly left"),head="Stay or walk",first="@It lost eleven",turn="@They lost five"),
  lions=dict(kind="big",id="38919512",ss=0,crop=(1,.5,.5),to=23,at=.5,suf="%",label="Of recorded lion kills were elephant calves",source="Hwange National Park, Zimbabwe, 1998 to 2004",size=560,y=60),
  age=dict(kind="big",id="11760750",ss=0,crop=(1,.5,.5),text="45",label="The oldest matriarch in the study",source="Age in 1993, estimated by researchers",size=640,x=1500,y=70),

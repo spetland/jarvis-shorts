@@ -59,6 +59,9 @@ VIG=(lambda y,x:1-.42*np.clip(((x/960-1)**2+(y/540-1)**2)/2,0,1)**1.2)(*np.mgrid
 YY,XX=np.mgrid[0:H,0:W].astype(np.float32); TOP=1-.72*(1-np.clip(np.arange(H)/330,0,1)**1.3)[:,None,None].astype(np.float32)
 yb,xb=np.mgrid[-60:60,-60:60].astype(np.float32); rr=np.sqrt(xb**2+yb**2); BLOB=np.exp(-(rr/24)**2)*.8+np.exp(-(rr/7)**2)*1.2; BLOB*=np.clip((60-rr)/12,0,1)
 SHD=(np.clip((np.arange(H)-520)/560,0,1)**1.4)[:,None,None].astype(np.float32); GOLD=(110,190,250); PALE=(215,225,232)
+def label(im,a,b,x,y,t,w=520):
+    im*=1-.62*SHD*ez(t/.7); line(im,x,y,x+w*eo(t/.9),y+4,AM,c01(t/.2)); rise(im,a,x,y+24,t-.15,"Inter-SemiBold",42,WH,2)
+    if b: text(im,b,x,y+88,"Inter-Medium",27,PALE,ez((t-.5)/.6),shadow=.4)
 def plates(g,n):
     d=mt.seq(g["id"],g.get("ss",0),n,tuple(g.get("crop",(1,.5,.5))),g.get("speed",1)); N=len([f for f in os.listdir(d) if f[0]=="m"])
     for q in range(n): j=min(q,N-1)+1; yield cv2.imread(f"{d}/{j:04d}.jpg").astype(np.float32),cv2.imread(f"{d}/m{j:04d}.png",0).astype(np.float32)/255
@@ -134,7 +137,7 @@ def g_wipe(g,n):
 def g_meter(g,n):
     mx=g["max"]; maj=g["tick"]; x0,x1,y=120,1800,1010
     for i,(f,m) in enumerate(plates(g,n)):
-        t=i/25; v=g["to"]*ez((t-g.get("at",.3))/g.get("count",2.2)); m3=m[...,None]; a=ez(t/.5); im=f*(1-.5*a)*(1-m3)+f*m3; text(im,num(v,g),W-130,62,"A",fit(num(g["to"],g),"A",400,1500,4),WH,a,sp=4,behind=m,anchor="r",grad=GOLD,r=26); im*=1-.80*SHD*a; K=int(round(mx/maj*5))
+        t=i/25; v=g["to"]*ez((t-g.get("at",.3))/g.get("count",2.2)); m3=m[...,None]; a=ez(t/.5); im=f*(1-.5*a)*(1-m3)+f*m3; text(im,num(v,g),g.get("x",W-130),62,"A",fit(num(g["to"],g),"A",g.get("size",400),1500,4),WH,a,sp=4,behind=m,anchor=g.get("anchor","r"),grad=GOLD,r=26); im*=1-.80*SHD*a; K=int(round(mx/maj*5))
         for k in range(K+1): xk=x0+(x1-x0)*k/K; line(im,xk-1,y-(26 if k%5==0 else 12),xk+1,y,WH,a*(.9 if k/K*mx<=v else .3))
         for k in range(int(mx//maj)+1): text(im,f"{k*maj:,}",x0+(x1-x0)*k*maj/mx,y+14,"Inter-Medium",24,PALE,a,anchor="c",shadow=.4)
         xv=x0+(x1-x0)*v/mx; line(im,x0,y,xv,y+4,AM); put(im,BLOB,xv-60,y-58,(70,165,255),.95,add=True); text(im,g["label"].upper(),120,852,"Inter-SemiBold",42,WH,ez((t-.8)/.6),sp=2); text(im,g.get("source",""),120,914,"Inter-Medium",27,PALE,ez((t-1)/.6)) if g.get("source") else None; yield im*VIG
