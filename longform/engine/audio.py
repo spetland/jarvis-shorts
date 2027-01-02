@@ -53,7 +53,7 @@ for i0,i1 in spans("pulse"):
 # soft low swell and two held piano notes under each graphic reveal and chapter card
 def swell(f,d=4.2):
     t=np.arange(int(d*SR))/SR; return (np.sin(2*np.pi*f*t)+.35*np.sin(4*np.pi*f*t)+.12*np.sin(6*np.pi*f*t))*np.minimum(1,t/.45)**2*np.exp(-np.maximum(0,t-.45)*1.05)*np.minimum(1,(d-t)/.5)
-AT=dict(title=lambda g:(g.get("at",.35)+.3,),big=lambda g:(g.get("at",.35)+.2,),crowd=lambda g:(g.get("turn",3.9)+.7,),panels=lambda g:(g.get("turn",1.5)+.9,),lights=lambda g:(g.get("turn",1.25)+.2,),wipe=lambda g:(.4,),meter=lambda g:(.3,),versus=lambda g:(g.get("first",.3),g.get("turn",1.6))); ev=[0.05]+[x+.35 for x in ch]
+AT=dict(strip=lambda g:tuple(g["ats"]),title=lambda g:(g.get("at",.35)+.3,),big=lambda g:(g.get("at",.35)+.2,),crowd=lambda g:(g.get("turn",3.9)+.7,),panels=lambda g:(g.get("turn",1.5)+.9,),lights=lambda g:(g.get("turn",1.25)+.2,),wipe=lambda g:(.4,),meter=lambda g:(.3,),versus=lambda g:(g.get("first",.3),g.get("turn",1.6))); ev=[0.05]+[x+.35 for x in ch]
 for b in P:
     o=0
     for x in b["shots"]:

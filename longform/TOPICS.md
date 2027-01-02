@@ -1,7 +1,7 @@
 # Film topics, in order. Different animal every day. Angles are ideas: open the source and confirm every fact before writing.
 Add new ones when fewer than 10 are left. Check first that Pexels has 60 or more good clips of the animal (close family species is not good enough).
 - [x] Cheetah: 18 months to raise cubs (Jan 1, 2027) https://www.youtube.com/watch?v=GOSij2LZDxg
-- [ ] Elephant: the 1993 drought and the grandmothers who remembered (elephant_drought)
+- [ ] Elephant: the 1993 drought and the grandmothers who remembered (elephant_drought). Looks: ember gold rose rust midnight violet memory crimson storm emerald sunset
 - [ ] Emperor or king penguin: one egg, two parents, a walk across the ice
 - [ ] Sea turtle: the run from nest to sea, and why so few make it
 - [ ] Orangutan: the longest childhood of any wild animal raised by one mother

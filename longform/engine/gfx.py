@@ -3,9 +3,13 @@ import cv2,math,functools,random
 from PIL import Image,ImageDraw,ImageFont
 from core import *
 import matte as mt
+from looks import LOOK
 W,H=1920,1080; IF="/usr/share/fonts/opentype/inter/"
 AM=(86,182,250); SAND=(150,214,250); WH=(244,250,255)          # BGR: amber, sand, warm white
-c01=lambda x:max(0.,min(1.,x)); ez=lambda x:(lambda x:x*x*(3-2*x))(c01(x)); eo=lambda x:1-(1-c01(x))**4
+HOT=(120,206,255); GLOW=(70,165,255); GOLD=(110,190,250)
+def use(k):                                                        # switch every accent colour to a look
+    global AM,SAND,HOT,GLOW,GOLD
+    l=LOOK[k]; a=np.array(l["accent"],np.float32); AM=tuple(float(v) for v in a); HOT=AM; GOLD=tuple(float(v) for v in l["grad"]); SAND=tuple(float(v) for v in a*.6+np.array(WH)*.4); GLOW=tuple(float(v) for v in np.array(l["grad"],np.float32)*.95)
 c01=lambda x:max(0.,min(1.,x)); ez=lambda x:(lambda x:x*x*(3-2*x))(c01(x)); eo=lambda x:1-(1-c01(x))**4
 def F(n,s): return ImageFont.truetype(E+"/anton.ttf" if n=="A" else IF+n+".otf",s)
 @functools.lru_cache(400)
@@ -58,7 +62,7 @@ def vid(i,ss,n,z=(1,.5,.5),sp=1,w=W,h=H,extra=""):
 VIG=(lambda y,x:1-.42*np.clip(((x/960-1)**2+(y/540-1)**2)/2,0,1)**1.2)(*np.mgrid[0:H,0:W].astype(np.float32))[...,None]
 YY,XX=np.mgrid[0:H,0:W].astype(np.float32); TOP=1-.72*(1-np.clip(np.arange(H)/330,0,1)**1.3)[:,None,None].astype(np.float32)
 yb,xb=np.mgrid[-60:60,-60:60].astype(np.float32); rr=np.sqrt(xb**2+yb**2); BLOB=np.exp(-(rr/24)**2)*.8+np.exp(-(rr/7)**2)*1.2; BLOB*=np.clip((60-rr)/12,0,1)
-SHD=(np.clip((np.arange(H)-520)/560,0,1)**1.4)[:,None,None].astype(np.float32); GOLD=(110,190,250); PALE=(215,225,232)
+SHD=(np.clip((np.arange(H)-520)/560,0,1)**1.4)[:,None,None].astype(np.float32); PALE=(215,225,232)
 def label(im,a,b,x,y,t,w=520):
     im*=1-.62*SHD*ez(t/.7); line(im,x,y,x+w*eo(t/.9),y+4,AM,c01(t/.2)); rise(im,a,x,y+24,t-.15,"Inter-SemiBold",42,WH,2)
     if b: text(im,b,x,y+88,"Inter-Medium",27,PALE,ez((t-.5)/.6),shadow=.4)
@@ -82,7 +86,7 @@ def g_big(g,n):
 # crowd: every one of N real babies; give `left` (only these stay lit, count falls) or `lost` (these go dark, count climbs). Use whichever is smaller
 def g_crowd(g,n):
     R=random.Random(11); LOST="lost" in g; N=g["total"]; Mn=g["lost"] if LOST else g["left"]; base=next(vid(g["id"],g.get("ss",0),1,tuple(g.get("crop",(1,.5,.5))))); base=cv2.GaussianBlur(base,(0,0),7); hz=430; bg=np.zeros_like(base); hy=int(H*g.get("horizon",.48))
-    bg[:hz]=cv2.resize(base[:hy],(W,hz))*np.array([.42,.40,.50],np.float32); bg[hz:]=cv2.resize(base[hy+20:],(W,H-hz))*np.array([.34,.40,.48],np.float32); bg=cv2.GaussianBlur(bg,(0,0),5); bg+=np.exp(-(((XX-960)/900)**2+((YY-hz)/150)**2))[...,None]*np.array(g.get("glow",(30,95,190)),np.float32)*.75
+    bg[:hz]=cv2.resize(base[:hy],(W,hz))*np.array([.42,.40,.50],np.float32); bg[hz:]=cv2.resize(base[hy+20:],(W,H-hz))*np.array([.34,.40,.48],np.float32); bg=cv2.GaussianBlur(bg,(0,0),5); bg+=np.exp(-(((XX-960)/900)**2+((YY-hz)/150)**2))[...,None]*np.array(g.get("glow",[v*.72 for v in GLOW]),np.float32)*.75
     sp=[mt.still(*c) if not isinstance(c,dict) else mt.still(**c) for c in g["cut"]]; rows=[]; nr=max(3,min(9,round(math.sqrt(N/1.55)))); wt=np.linspace(1.3,.75,nr); rows=np.maximum(1,np.round(wt/wt.sum()*N)).astype(int); rows[0]+=N-rows.sum()
     A=bg.copy(); Bm=bg.copy(); D=np.zeros((H,W),np.float32); Z=np.zeros((H,W),np.float32); S=np.zeros((H,W),np.float32); L0=[]; ID=np.zeros((H,W),np.int32); AR=[]; asp=np.mean([s.shape[1]/s.shape[0] for s in sp]); big=(125/N)**.45*min(1,(.95/asp)**.8)
     for r,c in enumerate(rows):
@@ -101,8 +105,8 @@ def g_crowd(g,n):
         u=a[...,0]>.4; D[Y0:Y1,X0:X1][u]=9 if sel else rnd; Z[Y0:Y1,X0:X1][u]=q; S[Y0:Y1,X0:X1]=np.maximum(S[Y0:Y1,X0:X1]*(1-a[...,0]),a[...,0]) if sel else S[Y0:Y1,X0:X1]*(1-a[...,0])
     halo=cv2.GaussianBlur(S,(0,0),34)*(0 if LOST else 1.5); D=np.where(D==0,.5,D); D2=np.where(D>5,0,D); t1=g.get("turn",3.9)
     for i in range(n):
-        t=i/25; ap=np.clip((t*1.25-.15-Z*.9)/.7,0,1)[...,None]; X=np.clip((t-t1-D2*1.15)/.7,0,1)[...,None]; X=X*X*(3-2*X); im=bg*(1-ap)+A*ap; im=im*(1-X)+Bm*X; k=ez((t-t1-.5)/1.3); im=im+halo[...,None]*(1-S[...,None])*np.array([40,120,210],np.float32)*k
-        c=N if t<t1 else round(Mn*ez((t-t1)/1.9)) if LOST else max(Mn,round(N-(N-Mn)*ez((t-t1)/1.9))); a=ez(t/.6); text(im,f"{c:,}",W/2-16,52,"A",230,(120,206,255) if (LOST and t>t1) or c<=Mn else WH,a,anchor="r",r=22); late=t>t1+(0 if LOST else .5); text(im,(g["after"] if late else g["before"]).upper(),W/2+26,70,"A",104,WH,a,sp=3)
+        t=i/25; ap=np.clip((t*1.25-.15-Z*.9)/.7,0,1)[...,None]; X=np.clip((t-t1-D2*1.15)/.7,0,1)[...,None]; X=X*X*(3-2*X); im=bg*(1-ap)+A*ap; im=im*(1-X)+Bm*X; k=ez((t-t1-.5)/1.3); im=im+halo[...,None]*(1-S[...,None])*np.array(GLOW,np.float32)*.8*k
+        c=N if t<t1 else round(Mn*ez((t-t1)/1.9)) if LOST else max(Mn,round(N-(N-Mn)*ez((t-t1)/1.9))); a=ez(t/.6); text(im,f"{c:,}",W/2-16,52,"A",230,HOT if (LOST and t>t1) or c<=Mn else WH,a,anchor="r",r=22); late=t>t1+(0 if LOST else .5); text(im,(g["after"] if late else g["before"]).upper(),W/2+26,70,"A",104,WH,a,sp=3)
         text(im,g["note2"] if late else g.get("note1",""),W/2+30,213,"Inter-Medium",30,PALE,ez((t-t1-.9)/.6) if late else a) if (g.get("note2") if late else g.get("note1")) else None; yield im*VIG
 # panels: 2 to 5 real shots side by side; the ones not in `win` go dark one by one
 def g_panels(g,n):
@@ -115,7 +119,7 @@ def g_panels(g,n):
             else: big=big*(.82+.26*ez((t-t1-.9)/.7))
             im+=big*M_[...,None]*eo((t-j*.10)/.8)
         for j in range(K):
-            s=(g["lose"] if j in order else g["gain"]) ; s=s[j] if isinstance(s,(list,tuple)) else s; sz=fit(s.upper(),"A",76 if j in order else 104,pw-70,3); text(im,s.upper(),(j+.5)*pw-36,956-sz,"A",sz,(185,195,202) if j in order else (120,206,255),ez((t-t1-order.index(j)*.28)/.45) if j in order else ez((t-t1-1)/.6),sp=3,anchor="c",r=24)
+            s=(g["lose"] if j in order else g["gain"]) ; s=s[j] if isinstance(s,(list,tuple)) else s; sz=fit(s.upper(),"A",76 if j in order else 104,pw-70,3); text(im,s.upper(),(j+.5)*pw-36,956-sz,"A",sz,(185,195,202) if j in order else HOT,ez((t-t1-order.index(j)*.28)/.45) if j in order else ez((t-t1-1)/.6),sp=3,anchor="c",r=24)
         im*=TOP; text(im,g["head"].upper(),W/2,70,"A",fit(g["head"].upper(),"A",112,1700,3),WH,ez((t-.2)/.6),sp=3,anchor="c",r=26); yield im
 # lights: a population falling, one light per `each` animals, over a real night landscape
 def g_lights(g,n):
@@ -123,16 +127,16 @@ def g_lights(g,n):
     for q in range(tot):
         z=rng.random()**1.6; y=250+z*275; x=rng.uniform(12,hw-12); r=1.0+2.6*z; b=NB-1 if order[q]<left else int(rng.integers(0,NB-1)); R=int(r*7)+2; X,Y=int(x),int(y); ya,xa=np.mgrid[-R:R+1,-R:R+1].astype(np.float32); u=np.exp(-(xa**2+ya**2)/(r*r))+.30*np.exp(-(xa**2+ya**2)/(r*r*9)); y0,y1,x0,x1=max(0,Y-R),min(hh,Y+R+1),max(0,X-R),min(hw,X+R+1); LY[b,y0:y1,x0:x1]+=(1.0 if tot>700 else 1.35)*u[y0-Y+R:y1-Y+R,x0-X+R:x1-X+R]*(.55+.45*z)*rng.uniform(.7,1.1)
     for i,f in enumerate(vid(g["id"],g.get("ss",0),n,tuple(g.get("crop",(1,.5,.5))))):
-        t=i/25; im=(f.mean(2,keepdims=True)*.5+f*.5)*np.array([.42,.27,.22],np.float32); w=np.array([ez((t-.05)/.7)*(1 if b==NB-1 else ez((t-t1-2.1*b/(NB-1))/.45) if UP else 1-ez((t-t1-2.1*b/(NB-1))/.45))*(.9+.1*math.sin(t*2.1+b)) for b in range(NB)],np.float32); w[-1]*=1+.35*ez((t-t1-1.95)/.8); l=cv2.resize(np.tensordot(w,LY,1),(W,H),interpolation=cv2.INTER_CUBIC).clip(0); im+=l[...,None]*np.array([70,170,255],np.float32)+np.clip(l-.75,0,1)[...,None]*150
-        st=g.get("step",1); c=g["frm"]+(g["to"]-g["frm"])*ez((t-t1)/2.2); text(im,f"{int(round(c/st)*st):,}",120,128,"A",300,WH,ez(t/.4),grad=(120,196,250),r=24); late=t>t1
+        t=i/25; im=(f.mean(2,keepdims=True)*.5+f*.5)*np.array([.42,.27,.22],np.float32); w=np.array([ez((t-.05)/.7)*(1 if b==NB-1 else ez((t-t1-2.1*b/(NB-1))/.45) if UP else 1-ez((t-t1-2.1*b/(NB-1))/.45))*(.9+.1*math.sin(t*2.1+b)) for b in range(NB)],np.float32); w[-1]*=1+.35*ez((t-t1-1.95)/.8); l=cv2.resize(np.tensordot(w,LY,1),(W,H),interpolation=cv2.INTER_CUBIC).clip(0); im+=l[...,None]*np.array(GLOW,np.float32)+np.clip(l-.75,0,1)[...,None]*150
+        st=g.get("step",1); c=g["frm"]+(g["to"]-g["frm"])*ez((t-t1)/2.2); text(im,f"{int(round(c/st)*st):,}",120,128,"A",300,WH,ez(t/.4),grad=GOLD,r=24); late=t>t1
         text(im,(g["after"] if late else g["before"]).upper(),128,62,"Inter-SemiBold",42,SAND if late else WH,ez((t-t1-1.85)/.5) if late else ez(t/.5),sp=2)
         if g.get("label"): text(im,g["label"].upper(),128,452,"Inter-SemiBold",42,WH,ez((t-t1-1.85)/.6),sp=2)
         text(im,g.get("key",f"Each light is {g['each']:,}"),1796,74,"Inter-Medium",27,PALE,ez((t-.3)/.6),anchor="r"); yield im*VIG
 # wipe: colour drains from a real landscape as the percentage climbs
 def g_wipe(g,n):
     for i,f in enumerate(vid(g["id"],g.get("ss",0),n,tuple(g.get("crop",(1,.5,.5))))):
-        t=i/25; e=W*g["to"]/100*ez((t-.35)/1.7); m=np.clip((e-XX)/6,0,1)[...,None]; im=f*np.array([.9,1.,1.1],np.float32)*(1-m)+f.mean(2,keepdims=True)*np.array([.36,.34,.33],np.float32)*m; im+=(np.exp(-((XX-e)/5)**2)+.4*np.exp(-((XX-e)/45)**2))[...,None]*np.array([80,175,255],np.float32)*c01((t-.35)/.2)
-        text(im,f"{round(g['to']*ez((t-.35)/1.7))}%",120,330,"A",430,WH,ez((t-.2)/.5),grad=(150,190,215),r=26); text(im,g["label"].upper(),130,800,"A",fit(g["label"].upper(),"A",92,1650,3),WH,ez((t-.9)/.6),sp=3); text(im,g.get("source",""),132,930,"Inter-Medium",27,PALE,ez((t-1.1)/.6)) if g.get("source") else None; yield im*VIG
+        t=i/25; e=W*g["to"]/100*ez((t-.35)/1.7); m=np.clip((e-XX)/6,0,1)[...,None]; im=f*np.array([.9,1.,1.1],np.float32)*(1-m)+f.mean(2,keepdims=True)*np.array([.36,.34,.33],np.float32)*m; im+=(np.exp(-((XX-e)/5)**2)+.4*np.exp(-((XX-e)/45)**2))[...,None]*np.array(GLOW,np.float32)*c01((t-.35)/.2)
+        text(im,f"{round(g['to']*ez((t-.35)/1.7))}%",120,330,"A",430,WH,ez((t-.2)/.5),grad=GOLD,r=26); text(im,g["label"].upper(),130,800,"A",fit(g["label"].upper(),"A",92,1650,3),WH,ez((t-.9)/.6),sp=3); text(im,g.get("source",""),132,930,"Inter-Medium",27,PALE,ez((t-1.1)/.6)) if g.get("source") else None; yield im*VIG
 # meter: a number climbing on a ruler in front of a cut-out animal in motion
 def g_meter(g,n):
     mx=g["max"]; maj=g["tick"]; x0,x1,y=120,1800,1010
@@ -140,7 +144,7 @@ def g_meter(g,n):
         t=i/25; v=g["to"]*ez((t-g.get("at",.3))/g.get("count",2.2)); m3=m[...,None]; a=ez(t/.5); im=f*(1-.5*a)*(1-m3)+f*m3; text(im,num(v,g),g.get("x",W-130),62,"A",fit(num(g["to"],g),"A",g.get("size",400),1500,4),WH,a,sp=4,behind=m,anchor=g.get("anchor","r"),grad=GOLD,r=26); im*=1-.80*SHD*a; K=int(round(mx/maj*5))
         for k in range(K+1): xk=x0+(x1-x0)*k/K; line(im,xk-1,y-(26 if k%5==0 else 12),xk+1,y,WH,a*(.9 if k/K*mx<=v else .3))
         for k in range(int(mx//maj)+1): text(im,f"{k*maj:,}",x0+(x1-x0)*k*maj/mx,y+14,"Inter-Medium",24,PALE,a,anchor="c",shadow=.4)
-        xv=x0+(x1-x0)*v/mx; line(im,x0,y,xv,y+4,AM); put(im,BLOB,xv-60,y-58,(70,165,255),.95,add=True); text(im,g["label"].upper(),120,852,"Inter-SemiBold",42,WH,ez((t-.8)/.6),sp=2); text(im,g.get("source",""),120,914,"Inter-Medium",27,PALE,ez((t-1)/.6)) if g.get("source") else None; yield im*VIG
+        xv=x0+(x1-x0)*v/mx; line(im,x0,y,xv,y+4,AM); put(im,BLOB,xv-60,y-58,GLOW,.95,add=True); text(im,g["label"].upper(),120,852,"Inter-SemiBold",42,WH,ez((t-.8)/.6),sp=2); text(im,g.get("source",""),120,914,"Inter-Medium",27,PALE,ez((t-1)/.6)) if g.get("source") else None; yield im*VIG
 # versus: two real animals, split screen, one number each
 def g_versus(g,n):
     V=[vid(c["id"],c.get("ss",0),n,tuple(c.get("crop",(1,.5,.5))),1,1020,H) for c in(g["a"],g["b"])]; sl=XX+(YY-540)*.10; t1=(g.get("first",.3),g.get("turn",1.6))
@@ -152,7 +156,20 @@ def g_versus(g,n):
         for j,c in enumerate((g["a"],g["b"])): xc=(470,1450)[j]; k=ez((t-t1[j]-.2)/.7); text(im,c["big"],xc,745,"A",fit(c["big"],"A",190,760,4),WH,k,sp=4,anchor="c",grad=GOLD,r=24); text(im,c["small"].upper(),xc,968,"Inter-SemiBold",fit(c["small"].upper(),"Inter-SemiBold",38,820,3),WH,k,sp=3,anchor="c")
         if g.get("head"): im*=TOP; text(im,g["head"].upper(),W/2,64,"A",fit(g["head"].upper(),"A",92,1700,3),WH,ez((t-.1)/.6),sp=3,anchor="c",r=26)
         yield im*VIG
-KIND=dict(title=g_big,big=g_big,crowd=g_crowd,panels=g_panels,lights=g_lights,wipe=g_wipe,meter=g_meter,versus=g_versus)
+# strip: 2 to 5 real shots that slide on one after another, each in step with a word:  shots=[(id,ss,zoom,cx,cy)], ats=["@word",...], caps=["GREEN",...]
+STRIP=("FFC93C","4FE0E6","FF6B5A","C79BFF","7CF29A")
+def g_strip(g,n):
+    C=g["shots"]; K=len(C); pw=W/K; w=int(pw+110)//2*2; V=[vid(c[0],c[1],n,(c[2],c[3],c[4]),1,w,H) for c in C]; sl=XX+(YY-540)*.10; at=g["ats"]; cols=[tuple(int(h[i:i+2],16) for i in(4,2,0)) for h in g.get("colors",STRIP)]
+    for i in range(n):
+        t=i/25; im=np.full((H,W,3),(16,13,12),np.float32)
+        for j,v in enumerate(V):
+            f=next(v); k=eo((t-at[j]+.15)/.75)
+            if k<=0: continue
+            dy=int((1-k)*H*(1 if j%2 else -1)); x0=int(j*pw-55); X0=max(0,x0); X1=min(W,x0+w); a=j*pw+(5 if j else -300); b=(j+1)*pw-5 if j<K-1 else W+300; M_=np.clip(sl-a,0,1)*np.clip(b-sl,0,1); big=np.zeros((H,W,3),np.float32); y0,y1=max(0,dy),min(H,H+dy); big[y0:y1,X0:X1]=f[y0-dy:y1-dy,X0-x0:X1-x0]; mm=np.zeros((H,W),np.float32); mm[y0:y1]=1
+            tint=np.array(cols[j%5],np.float32)/255; big=big*(.80+.30*tint); bot=np.clip((YY-620)/460,0,1)[...,None]**1.5; big=big*(1-.75*bot)+np.array(cols[j%5],np.float32)*.16*bot; m=(M_*mm)[...,None]; im=im*(1-m)+big*m
+            cap=g["caps"][j].upper(); xc=(j+.5)*pw-38; q=ez((t-at[j]-.25)/.45); sz=fit(cap,"A",120,pw-90,3); text(im,cap,xc,985-sz,"A",sz,WH,q,sp=3,anchor="c",r=22); ww=(pw*.28)*eo((t-at[j]-.3)/.7); line(im,max(0,xc-ww),1000,min(W,xc+ww),1007,cols[j%5],c01(q))
+        yield im
+KIND=dict(strip=g_strip,title=g_big,big=g_big,crowd=g_crowd,panels=g_panels,lights=g_lights,wipe=g_wipe,meter=g_meter,versus=g_versus)
 def render(name,n,out,g=None):
     p=subprocess.Popen(["ffmpeg","-nostdin","-y","-v","error","-f","rawvideo","-pix_fmt","bgr24","-s","1920x1080","-r","25","-i","-","-threads","1","-c:v","libx264","-preset","ultrafast","-crf","10","-pix_fmt","yuv420p",out],stdin=subprocess.PIPE); g=g or FILM.GFX[name]; c=0
     for im in KIND[g["kind"]](g,n): p.stdin.write(im.clip(0,255).astype(np.uint8).tobytes()); c+=1
@@ -165,15 +182,31 @@ def ov_chapter(f,t,T,ch):
         for q in range(19):
             x=x0+(x1-x0)*q/18
             if x<=x0+(x1-x0)*k: line(im,x-1,y-(12 if q%6==0 else 6),x+1,y+3,WH,.8)
-        text(im,nm.upper(),x1,y-50,"Inter-SemiBold",24,PALE,ez((t-1.1)/.6),sp=3,anchor="r",shadow=.4); p=p0+(ch[2]-p0)*ez((t-.9)/1.8); xp=x0+(x1-x0)*p/ln; line(im,x0,y-1,xp,y+4,AM,ez((t-.5)/.5)); put(im,BLOB,xp-60,y-59,(70,165,255),.95*ez((t-.6)/.5),add=True)
+        text(im,nm.upper(),x1,y-50,"Inter-SemiBold",24,PALE,ez((t-1.1)/.6),sp=3,anchor="r",shadow=.4); p=p0+(ch[2]-p0)*ez((t-.9)/1.8); xp=x0+(x1-x0)*p/ln; line(im,x0,y-1,xp,y+4,AM,ez((t-.5)/.5)); put(im,BLOB,xp-60,y-59,GLOW,.95*ez((t-.6)/.5),add=True)
     return f+(im-f)*ez((T-t)/.6)
 def ov_lower(f,t,T,s):
     a,b=s.split("|"); im=f.copy(); im*=1-.72*SHD*ez(t/.6); line(im,120,838,120+90*eo(t/.8),843,AM,c01(t/.2)); rise(im,a.upper(),120,862,t-.12,"Inter-SemiBold",32,SAND,5); rise(im,b.upper(),117,912,t-.25,"A",fit(b.upper(),"A",92,1650,2),WH,2,dur=.9); return f+(im-f)*ez((T-t)/.6)
+def hook_line(im,s,a):
+    w=s.split(); sz=fit(s,"A",165,1700,3); h=" ".join(w[:-1]); g=sz*.26; w1=tx(h,"A",sz,3).shape[1]-40 if h else -g; w2=tx(w[-1],"A",sz,3).shape[1]-40; x=W/2-(w1+g+w2)/2
+    if h: text(im,h,x,815,"A",sz,WH,a,sp=3,r=26,shadow=.9)
+    text(im,w[-1],x+w1+g,815,"A",sz,AM,a,sp=3,r=26,shadow=.9,grad=GOLD)
 def ov_hook(f,t,T,s):                                            # opening words, big and instant, in step with the voice: ov="HOOK|text"
-    s=s.split("|",1)[1].upper(); im=f.copy(); im*=1-.62*SHD; text(im,s,W/2,820,"A",fit(s,"A",150,1700,3),WH,ez((t+.12)/.3),sp=3,anchor="c",r=26,shadow=.9); return f+(im-f)*ez((T-t)/.35)
-def ov_end(f,t,T): im=f*(1-.45*ez(t/1.2)); text(im,"RELATERIPPLES",W/2,96,"A",170,WH,ez((t-.3)/.9),sp=8,anchor="c",grad=(120,196,250),r=24); text(im,"REAL ANIMALS.  REAL FACTS.",W/2,292,"Inter-SemiBold",34,WH,ez((t-.7)/.9),sp=8,anchor="c"); return im
+    s=s.split("|",1)[1].upper(); im=f.copy(); im*=1-.62*SHD; hook_line(im,s,ez((t+.12)/.3)); return f+(im-f)*ez((T-t)/.35)
+def ov_words(f,t,cue,s,D):                                      # ov="WORDS|phrase from the line": each word lands as it is spoken, the last one in the chapter colour
+    w=s.split("|",1)[1].upper().split(); e=min(D,cue[-1]+1.3); k0=ez((t-cue[0]+.25)/.4)*ez((e-t)/.4)
+    if k0<=0: return f
+    im=f*(1-.66*SHD*k0); sz=fit(" ".join(w),"A",172,1640,3); gap=sz*.26; ww=[tx(x,"A",sz,3).shape[1]-40 for x in w]; x=W/2-(sum(ww)+gap*(len(w)-1))/2
+    for j,(s_,q) in enumerate(zip(w,ww)): rise(im,s_,x,800,t-cue[j]+.10,"A",sz,AM if j==len(w)-1 else WH,3,dur=.5); x+=q+gap
+    return f+(im-f)*ez((e-t)/.4)
+def band(im,k,cols):                                            # k 0..1 colour bands sweep in until they cover the frame, 1..2 they sweep off: joins two chapters
+    s=(XX+(H-YY)*.45)/(W+H*.45)
+    for j,c in enumerate(cols):
+        d=j*.16; a=eo2((k-d)/(1-.32)) if k<1 else 1; b=eo2((k-1-(len(cols)-1-j)*.16)/(1-.32)) if k>1 else 0; m=(np.clip((a*1.02-s)*60,0,1)*np.clip((s-b*1.02+.02)*60,0,1))[...,None]; im=im*(1-m)+np.array(c,np.float32)*m
+    return im
+eo2=lambda x:(lambda x:x*x*(3-2*x))(c01(x))
+def ov_end(f,t,T): im=f*(1-.45*ez(t/1.2)); text(im,"RELATERIPPLES",W/2,96,"A",170,WH,ez((t-.3)/.9),sp=8,anchor="c",grad=GOLD,r=24); text(im,"REAL ANIMALS.  REAL FACTS.",W/2,292,"Inter-SemiBold",34,WH,ez((t-.7)/.9),sp=8,anchor="c"); return im
 if __name__=="__main__":                                          # FILM=slug python3 gfx.py NAME FRAMES sec sec sec -> work/<slug>/pv_NAME.jpg
-    cv2.setNumThreads(2); name,n=sys.argv[1],int(sys.argv[2]); gg=next(s["gx"] for b in plan()[0] for s in b["shots"] if s.get("g")==name); want=[int(float(s)*25) for s in sys.argv[3:]]; out=[]
+    cv2.setNumThreads(2); name,n=sys.argv[1],int(sys.argv[2]); gg,lk=next((s["gx"],b["look"]) for b in plan()[0] for s in b["shots"] if s.get("g")==name); use(lk); want=[int(float(s)*25) for s in sys.argv[3:]]; out=[]
     for i,im in enumerate(KIND[gg["kind"]](gg,n)):
         if i in want: out.append(cv2.resize(im.clip(0,255).astype(np.uint8),(960,540),interpolation=cv2.INTER_AREA))
         if i>=max(want): break

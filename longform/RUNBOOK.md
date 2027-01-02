@@ -27,6 +27,13 @@ Model to copy: `films/elephant_drought.py` (every feature is used there). Work i
 - The picture must show what the words say. No clip longer than 8 seconds; a clip used twice must show a different moment.
 - End with a question people want to answer, over a calm shot, 9 seconds, "END".
 
+## Colour and movement (Landon, Jan 2: "use different colors in editing and do a better job editing")
+- Give every chapter its own look with `LOOKS` (16 ready in `engine/looks.py`; add new ones). The colours must tell the story: in the elephant film colour drains away as the drought gets worse, the past is old wide film with black bars, and colour floods back with the rain (`fx="look:emerald bloom:1.2"`).
+- Use a different set of looks from the last three films. Write the set used next to the topic in TOPICS.md.
+- Chapters join with three colour bands. Use `ov="WORDS|phrase from the line"` 8 to 12 times on the strongest lines: each word lands as it is spoken and the last one is in the chapter colour. Never on a line that already has a graphic.
+- Use at least two `strip` split screens (shots that slide on one by one, in step with the words).
+- Every film must add or improve one thing in the edit that no earlier film had. Write it under "What we learned".
+
 ## Steps
 1. `bash setup.sh`
 2. Research: open the sources, write down each fact with its link.

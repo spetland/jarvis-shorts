@@ -9,7 +9,7 @@ def _load():
     f=Film(); f.B=[]
     def b(text,shots,pause=.45,ov=None,ch=None,fx=""): f.B.append(dict(text=" ".join(text.split()),shots=shots.split(),pause=pause,ov=ov,ch=ch,fx=fx))
     sp=importlib.util.spec_from_file_location("film_"+SLUG,f"{L}/films/{SLUG}.py"); m=importlib.util.module_from_spec(sp); m.b=b; sp.loader.exec_module(m)
-    for k,d in dict(TITLE="",GFX={},GRADE={},MOODS={},AMB="wind",THUMB={},META={},TIMELINE=None,CALM=None,VOICE="bm_george",SPEED=.97).items(): setattr(f,k,getattr(m,k,d))
+    for k,d in dict(TITLE="",GFX={},LOOKS={},GRADE={},MOODS={},AMB="wind",THUMB={},META={},TIMELINE=None,CALM=None,VOICE="bm_george",SPEED=.97).items(): setattr(f,k,getattr(m,k,d))
     return f
 FILM=_load(); B=FILM.B
 raw=lambda i:f"{WK}/raw/{i}.mp4"
@@ -37,14 +37,15 @@ _nw=lambda s:[w for w in ("".join(c for c in x.lower() if c.isalnum()) for x in 
 def cues(g,x,sp,lead,o):
     """any graphic setting written as "@some words" becomes the moment those words are spoken, counted from the start of the shot"""
     r=dict(FILM.GFX[g]); W_=_nw(x["text"])
-    for k,v in r.items():
-        if isinstance(v,str) and v[:1]=="@":
-            q=_nw(v[1:]); j=next((j for j in range(len(W_)) if W_[j:j+len(q)]==q),None)
-            if j is None: raise SystemExit(f"graphic {g}: words not in the narration: {v}")
-            r[k]=round(max(.1,lead+float(sp[j][0])-o),2)
+    def at(v):
+        if not(isinstance(v,str) and v[:1]=="@"): return v
+        q=_nw(v[1:]); j=next((j for j in range(len(W_)) if W_[j:j+len(q)]==q),None)
+        if j is None: raise SystemExit(f"graphic {g}: words not in the narration: {v}")
+        return round(max(.1,lead+float(sp[j][0])-o),2)
+    for k,v in r.items(): r[k]=[at(u) for u in v] if k=="ats" else at(v)
     return r
 def plan():
-    t=0; out=[]
+    t=0; out=[]; cur=FILM.LOOKS.get("open","ember")
     for i,x in enumerate(B):
         a,sr,sp=vo(x); lead=1.6 if x["ch"] else (.0 if i==0 else .0); n=round((lead+len(a)/sr+x["pause"])*FPS); S=[parse(s) for s in x["shots"]]; W=[s["w"] for s in S]
         c=np.round(np.cumsum([0]+W)/sum(W)*n).astype(int); ws=x["text"].split(); cand=[lead+float(sp[j][0])-.12 for j in range(1,len(ws)) if ws[j-1][-1] in ".,?!"]
@@ -60,5 +61,13 @@ def plan():
             f,w,h,d=info(s["id"]); need=fr*s["sp"]/f; st=s["ss"]; warn=""
             if st+need>d-.08: st=max(0,d-.1-need); warn="TOO LONG for the clip" if need>d-.1 else f"start moved {s['ss']}->{st:.1f}"
             sh.append(dict(id=s["id"],ss=st,n=fr,f=f,w=w,h=h,z=s["z"],sp=s["sp"],warn=warn))
-        out.append(dict(i=i,t=t/FPS,n=n,lead=lead,shots=sh,ov=x["ov"],ch=x["ch"],fx=x["fx"],text=x["text"])); t+=n
+        if x["ch"]: cur=FILM.LOOKS.get(x["ch"][0],cur)
+        lk=next((f[5:] for f in x["fx"].split() if f[:5]=="look:"),cur); cue=None
+        if x["ov"] and x["ov"][:6]=="WORDS|":
+            q=_nw(x["ov"][6:]); A=_nw(x["text"]); j=next((j for j in range(len(A)) if A[j:j+len(q)]==q),None)
+            if j is None: raise SystemExit(f"beat {i}: WORDS must be spoken in the line: {x['ov']}")
+            cue=[round(lead+float(sp[j+k][0]),2) for k in range(len(q))]+[round(lead+float(sp[j+len(q)-1][1]),2)]
+        out.append(dict(look=lk,cue=cue,i=i,t=t/FPS,n=n,lead=lead,shots=sh,ov=x["ov"],ch=x["ch"],fx=x["fx"],text=x["text"])); t+=n
+    for a,b in zip(out,out[1:]): a["nl"]=b["look"] if b["ch"] else None
+    out[-1]["nl"]=None
     return out,t/FPS
