@@ -60,4 +60,8 @@ Title and link, animal, length, how the last three films did (views, average per
 Every Sunday: compare the films' click rate and watch time. Keep what worked, write one change under "What we learned".
 
 ## What we learned
-- (nothing yet: the first two films went out Jan 1 and Jan 2, 2027)
+- Film 2 (elephants): the final check caught a graphic that sat still, a landscape too calm to look alive, and sound that was too loud. Keep something moving in every graphic.
+- Look at the drone shots up close: the species must be clear at phone size.
+- The sunset clip was used eight times in the first cut. Any one clip: four times at most.
+- A bright colour that fills the screen feels like a flash. The covering band between chapters is dark.
+- If the session restarts, check Buffer and the channel before posting again. Nothing is lost: renders are kept in `work/`.
