@@ -1,6 +1,7 @@
-out/
 __pycache__/
+clips/*/*.jpg
+clips/*/*.mp4
+longform/work/
+out/
 photos/*/*.jpg
 voice_samples/
-clips/*/*.mp4
-clips/*/*.jpg

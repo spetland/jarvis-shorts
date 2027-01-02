@@ -1,0 +1,33 @@
+# Film topics, in order. Different animal every day. Angles are ideas: open the source and confirm every fact before writing.
+Add new ones when fewer than 10 are left. Check first that Pexels has 60 or more good clips of the animal (close family species is not good enough).
+- [x] Cheetah: 18 months to raise cubs (Jan 1, 2027) https://www.youtube.com/watch?v=GOSij2LZDxg
+- [ ] Elephant: the 1993 drought and the grandmothers who remembered (elephant_drought)
+- [ ] Emperor or king penguin: one egg, two parents, a walk across the ice
+- [ ] Sea turtle: the run from nest to sea, and why so few make it
+- [ ] Orangutan: the longest childhood of any wild animal raised by one mother
+- [ ] Gray wolf: the wolves brought back to Yellowstone in 1995
+- [ ] Polar bear: a mother who doesn't eat for months to raise her cubs
+- [ ] Dogs: a true story of loyalty, and what science says dogs feel when we leave
+- [ ] Humpback whale: the calf's first journey from warm water to the poles
+- [ ] Honeybee: a worker's whole life, in six weeks
+- [ ] Lion: what happens to cubs when a new male takes the pride
+- [ ] Mountain gorilla: back from a few hundred animals
+- [ ] Octopus: the mother who guards her eggs until she dies
+- [ ] Wildebeest: a calf that must run minutes after birth
+- [ ] Horse: what they read in a human face
+- [ ] Sea otter: the pup that can't dive, and the animal that saved the kelp forest
+- [ ] Albatross: years at sea, then home to the same partner
+- [ ] Giraffe: a two metre fall at birth
+- [ ] Red panda or giant panda: a newborn smaller than a stick of butter
+- [ ] Crow: the bird that remembers faces
+- [ ] Salmon: the swim home that kills them, and feeds a forest
+- [ ] Meerkat: the babysitter that goes hungry
+- [ ] Bison: from tens of millions to a few hundred, and back
+- [ ] Cat: how they chose us
+- [ ] Harp or fur seal: the pup left alone on the ice
+- [ ] Hummingbird: a heart at the edge of what is possible
+- [ ] Koala: after the fires of 2019 and 2020
+- [ ] Coral reef: the city that is losing its colour (a niche without a single hero)
+- [ ] Monarch butterfly: a migration no single butterfly completes
+- [ ] Chimpanzee: mothers, grief and what they teach
+- [ ] Rhino: the last two of a kind
