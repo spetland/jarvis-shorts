@@ -19,6 +19,12 @@ def plan():
         if x["ch"]: lead=1.6
         n=round((lead+len(a)/sr+x["pause"])*FPS)
         W=[float(s.split(";")[1]) if ";" in s else 1 for s in x["shots"]]; c=np.round(np.cumsum([0]+W)/sum(W)*n).astype(int)
+        cand=[lead+float(sp[j][0])-.12 for j,wd in enumerate(x["text"].split()) if j and x["text"].split()[j-1][-1] in ".,?!"]   # cut on the sentence, not through it
+        for q in range(1,len(c)-1):
+            near=[v for v in cand if abs(v-c[q]/FPS)<(1.3 if x["shots"][q][:2]=="G:" or x["shots"][q-1][:2]=="G:" else .95)]
+            if near:
+                v=round(min(near,key=lambda v:abs(v-c[q]/FPS))*FPS)
+                if v-c[q-1]>=32 and c[q+1]-v>=32: c[q]=v
         sh=[]
         for s,a0,a1 in zip(x["shots"],c[:-1],c[1:]):
             s=s.split(";")[0]; fr=int(a1-a0)

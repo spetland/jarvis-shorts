@@ -41,6 +41,17 @@ for name,s0,s1 in zip(names,starts,starts[1:]):
 i0=next(b["t"] for b in P if b["text"].startswith("Then, she gets low")); i1=next(b["t"] for b in P if b["text"].startswith("In that study, only"))
 tt=np.arange(int(.5*SR))/SR; th=np.sin(2*np.pi*(48*tt+18*(1-np.exp(-tt*25))/25))*np.exp(-tt*9); t=i0
 while t<i1: put(th,t,.22*min(1,(t-i0)/8)); put(th,t+.3,.13*min(1,(t-i0)/8)); t+=1.15
+# soft low swell and two held piano notes under each graphic reveal and chapter card
+def swell(f,d=4.2):
+    t=np.arange(int(d*SR))/SR; return (np.sin(2*np.pi*f*t)+.35*np.sin(4*np.pi*f*t)+.12*np.sin(6*np.pi*f*t))*np.minimum(1,t/.45)**2*np.exp(-np.maximum(0,t-.45)*1.05)*np.minimum(1,(d-t)/.5)
+at=dict(title=(.7,),dots=(4.6,),lions=(1.9,),seven=(.3,),run=(.2,6.3),four=(2.4,),thief=(.3,),range=(1.5,5.4)); ev=[x+.35 for x in ch]
+for b in P:
+    o=0
+    for x in b["shots"]:
+        if "g" in x: ev+=[b["t"]+o+k for k in at[x["g"]]]
+        o+=x["n"]/25
+for t0 in ev:
+    m=next(nm for nm,u,v in zip(names,starts,starts[1:]) if u<=t0<v); c=PR[mood[m]][0]; put(swell(N(c[0]-5 if c[0]>45 else c[0])),t0,.20); put(piano(N(c[0]+12),5),t0+.25,.10,-.2); put(piano(N(c[3]+12),5),t0+.45,.06,.25)
 M=np.stack([L,R],1); ir=rng.normal(0,1,(int(2.4*SR),2))*np.exp(-np.arange(int(2.4*SR))/(.55*SR))[:,None]; ir/=np.sqrt((ir**2).sum(0))
 wet=np.stack([fftconvolve(lp(M[:,c],4500),ir[:,c])[:n] for c in(0,1)],1); M=M*.75+wet*.38
 # ---- ambience: wind everywhere, crickets and rain and thunder at night

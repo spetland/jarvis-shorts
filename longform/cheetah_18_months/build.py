@@ -85,41 +85,51 @@ def graphic(name,n,out):
     p=subprocess.Popen(["ffmpeg","-nostdin","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s","1920x1080","-r","25","-i","-","-threads","1","-c:v","libx264","-preset","ultrafast","-crf","10","-pix_fmt","yuv420p",out],stdin=subprocess.PIPE)
     for f in range(n): im=base.copy(); fn(f/25,n/25,im); p.stdin.write(im.tobytes())
     p.stdin.close(); p.wait()
+GR="curves=master='0/0 .22/.185 .5/.5 .78/.815 1/1',colorbalance=rs=-.015:bs=.03:rh=.035:bh=-.045"
+def soft(i): return 5<=i<=13 or 50<=i<=55 or i>=62
 def block(b,last,nextch):
-    i=b["i"]; out=f"seg/{i:02d}.mp4"; import json,hashlib
-    key=hashlib.md5((json.dumps(b,sort_keys=True,default=str)+str(nextch)).encode()).hexdigest(); kf=out+".key"
+    import json,hashlib,gfx,cv2; cv2.setNumThreads(1)
+    i=b["i"]; out=f"seg2/{i:02d}.mp4"; key=hashlib.md5((json.dumps(b,sort_keys=True,default=str)+str(nextch)+"v3").encode()).hexdigest(); kf=out+".key"
     if os.path.exists(out) and os.path.exists(kf) and open(kf).read()==key: return
-    inp=[];fl=[]
-    for j,s in enumerate(b["shots"]):
+    inp=[];fl=[]; S=b["shots"]; N=len(S); dz=[8 if j<N-1 and (soft(i) or "g" in S[j] or "g" in S[j+1]) and min(S[j]["n"],S[j+1]["n"])>24 else 0 for j in range(N)]; tail=f",fps=25,settb=1/25"
+    for j,s in enumerate(S):
+        n=s["n"]+dz[j]
         if "g" in s:
-            g=f"seg/g_{s['g']}.mp4"; graphic(s["g"],s["n"],g); inp+=["-i",g]; fl.append(f"[{j}:v]setpts=N/25/TB,format=yuv420p,setsar=1[s{j}]"); continue
-        inp+=["-threads","1","-ss",f"{s['ss']:.3f}","-t",f"{s['n']/s['f']+.4:.3f}","-i",f"../raw/{s['id']}.mp4"]
-        z,cx,cy=s["z"]; w,h=s["w"],s["h"]
-        cw=min(w,h*16/9)/z; c_h=cw*9/16; x=min(max(0,w*cx-cw/2),w-cw); y=min(max(0,h*cy-c_h/2),h-c_h)
+            g=f"seg2/g_{s['g']}.mp4"
+            if not os.path.exists(g): gfx.render(s["g"],n,g)
+            inp+=["-i",g]; fl.append(f"[{j}:v]format=yuv420p,setsar=1,tpad=stop_mode=clone:stop_duration=2,setpts=N/25/TB,trim=end_frame={n}{tail}[s{j}]"); continue
+        inp+=["-threads","1","-ss",f"{s['ss']:.3f}","-t",f"{n/s['f']+.4:.3f}","-i",f"../raw/{s['id']}.mp4"]
+        z,cx,cy=s["z"]; w,h=s["w"],s["h"]; cw=min(w,h*16/9)/z; c_h=cw*9/16; x=min(max(0,w*cx-cw/2),w-cw); y=min(max(0,h*cy-c_h/2),h-c_h)
         f=f"[{j}:v]crop={int(cw)//2*2}:{int(c_h)//2*2}:{int(x)}:{int(y)}:exact=1,scale=1920:1080:flags=lanczos,setsar=1"
         if s["id"] in GREEN: f+=",colorbalance=rm=.05:gm=-.03:bm=-.04,eq=saturation=.78"
-        if s["id"] in {"39157029","28858968","39157030","39157031"}: f+=",huesaturation=colors=r+m:saturation=-0.75:intensity=-0.25:strength=3"
+        if s["id"] in {"39157029","28858968"}: f+=",huesaturation=colors=r+m:saturation=-0.75:intensity=-0.25:strength=3"
         if i in (51,53) and s["id"] in {"32414252","32414260","5514362"}: f+=",eq=brightness=-0.13:contrast=0.9:saturation=0.45,colorbalance=rs=-.1:bs=.14:rm=-.12:bm=.14"
         if cw<1500: f+=",unsharp=5:5:.5"
-        fl.append(f+f",format=yuv420p,tpad=stop_mode=clone:stop_duration=1,setpts=N/25/TB,trim=end_frame={s['n']}[s{j}]")
-    m=len(b["shots"]); fl.append("".join(f"[s{j}]" for j in range(m))+f"concat=n={m}:v=1[v]"); cur="v"; k=m; D=b["n"]/25
-    ovs=[]
-    if b["ch"]: ovs.append((chapter(b["ch"]),.25,5.2))
-    if b["ov"]=="TITLE": ovs.append((title(),D-4.9,4.5))
-    elif b["ov"]=="END": ovs.append((end(),D-9.2,9.0))
-    elif b["ov"]: ovs.append((lower(b["ov"]),max(.4,D*.3),min(5.2,D*.65)))
-    for im,t0,du in ovs:
-        p=f"seg/ov_{i}.png"; im.save(p); inp+=["-loop","1","-framerate","25","-t",f"{D:.2f}","-i",p]
-        fl.append(f"[{k}:v]format=rgba,fade=in:st={t0:.2f}:d=0.6:alpha=1,fade=out:st={t0+du-.6:.2f}:d=0.6:alpha=1[o{k}];[{cur}][o{k}]overlay=format=auto[w{k}]"); cur=f"w{k}"; k+=1
-    fx=[]
+        fl.append(f+f",{GR},vignette=PI/7.5,format=yuv420p,tpad=stop_mode=clone:stop_duration=1,setpts=N/25/TB,trim=end_frame={n}{tail}[s{j}]")
+    cur="s0"; pos=S[0]["n"]
+    for j in range(1,N):
+        fl.append(f"[{cur}][s{j}]xfade=transition=fade:duration=0.32:offset={pos/25:.2f}[x{j}]" if dz[j-1] else f"[{cur}][s{j}]concat=n=2:v=1{tail}[x{j}]"); cur=f"x{j}"; pos+=S[j]["n"]
+    D=b["n"]/25; fx=[]
     if i==0: fx.append("fade=in:st=0:d=0.5")
     elif b["ch"]: fx.append("fade=in:st=0:d=0.6")
     if nextch: fx.append(f"fade=out:st={D-.7:.2f}:d=0.7")
     if last: fx.append(f"fade=out:st={D-1.5:.2f}:d=1.5")
-    fl.append(f"[{cur}]"+",".join(fx+["format=yuv420p"])+"[out]")
-    r=subprocess.run(["ffmpeg","-nostdin","-y","-loglevel","error"]+inp+["-filter_complex_threads","1","-filter_complex",";".join(fl),"-map","[out]","-frames:v",str(b["n"]),"-r","25","-threads","1","-c:v","libx264","-preset","veryfast","-crf","19","-g","50","-pix_fmt","yuv420p","-video_track_timescale","12800",out],capture_output=True,text=True)
+    ov=b["ch"] or b["ov"]; ex=["-c:v","libx264","-preset","veryfast","-crf","18","-g","50","-pix_fmt","yuv420p","-video_track_timescale","12800","-threads","1"]
+    fl.append(f"[{cur}]"+",".join((fx if not ov else [])+["format=yuv420p"])+"[out]"); tmp=f"seg2/t{i:02d}.mp4"
+    r=subprocess.run(["ffmpeg","-nostdin","-y","-loglevel","error"]+inp+["-filter_complex_threads","1","-filter_complex",";".join(fl),"-map","[out]","-frames:v",str(b["n"]),"-r","25"]+(["-c:v","libx264","-preset","ultrafast","-crf","8","-threads","1",tmp] if ov else ex+[out]),capture_output=True,text=True)
     if r.returncode: print("ERR",i,r.stderr[-400:],flush=True); return
+    if ov:
+        rd=subprocess.Popen(["ffmpeg","-nostdin","-loglevel","error","-i",tmp,"-f","rawvideo","-pix_fmt","bgr24","-"],stdout=subprocess.PIPE); wr=subprocess.Popen(["ffmpeg","-nostdin","-y","-loglevel","error","-f","rawvideo","-pix_fmt","bgr24","-s","1920x1080","-r","25","-i","-"]+(["-vf",",".join(fx)] if fx else [])+ex+[out],stdin=subprocess.PIPE)
+        for q in range(b["n"]):
+            raw=rd.stdout.read(1920*1080*3); t=q/25
+            if len(raw)<1920*1080*3: print("SHORT",i,q,flush=True); break
+            if b["ch"]: f,T=(lambda f:gfx.ov_chapter(f,t-.3,min(5.4,D-.9),b["ch"])),min(5.7,D-.6); go=.3<=t<T
+            elif b["ov"]=="END": f=(lambda f:gfx.ov_end(f,t-(D-9.4),9.4)); go=t>=D-9.4
+            else: a=max(.4,D*.25); T=min(4.8,D-a-.2); f=(lambda f:gfx.ov_lower(f,t-a,T,b["ov"])); go=a<=t<a+T
+            if go: raw=f(np.frombuffer(raw,np.uint8).reshape(1080,1920,3).astype(np.float32)).clip(0,255).astype(np.uint8).tobytes()
+            wr.stdin.write(raw)
+        wr.stdin.close(); wr.wait(); rd.stdout.close(); rd.wait(); os.remove(tmp)
     open(kf,"w").write(key); print("ok",i,flush=True)
 if __name__=="__main__":
-    os.makedirs("seg",exist_ok=True); P,T=plan(); idx=int(sys.argv[1]); b=P[idx]
+    os.makedirs("seg2",exist_ok=True); P,T=plan(); idx=int(sys.argv[1]); b=P[idx]
     block(b,idx==len(P)-1,idx+1<len(P) and bool(P[idx+1]["ch"]))
